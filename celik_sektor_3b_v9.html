@@ -1,0 +1,2717 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Çelik Sektör 3B</title>
+  <script>(function(){var w=console.warn;console.warn=function(m){if(String(m).indexOf('cdn.tailwindcss.com')>-1)return;return w.apply(console,arguments);};})();</script>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: #070b12;
+      color: #f8fafc;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+    }
+    canvas { display: block; width: 100%; height: 100%; outline: none; touch-action: none; }
+    #debug-err-bar {
+      position: fixed;
+      left: 8px;
+      right: 8px;
+      bottom: 8px;
+      z-index: 99999;
+      background: rgba(153, 27, 27, 0.96);
+      color: #fff;
+      border: 1px solid #f87171;
+      border-radius: 10px;
+      padding: 8px 12px;
+      font: 12px/1.35 ui-monospace, SFMono-Regular, Menlo, monospace;
+      display: none;
+      max-height: 120px;
+      overflow-y: auto;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+    }
+    .glass {
+      background: rgba(15, 23, 42, 0.84);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+    }
+    .hide-scroll::-webkit-scrollbar { width: 4px; height: 4px; }
+    .hide-scroll::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
+    .dmg-float {
+      position: absolute;
+      pointer-events: none;
+      font-weight: 900;
+      font-size: 14px;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.92);
+      transform: translate(-50%, -50%);
+      animation: floatUp 0.95s ease-out forwards;
+      z-index: 40;
+    }
+    @keyframes floatUp {
+      0% { opacity: 1; transform: translate(-50%, -50%) scale(0.9); }
+      25% { opacity: 1; transform: translate(-50%, -85%) scale(1.15); }
+      100% { opacity: 0; transform: translate(-50%, -160%) scale(0.95); }
+    }
+    input[type="range"] {
+      accent-color: #06b6d4;
+      height: 6px;
+    }
+    @media (orientation: landscape){
+      header{padding-top:3px;padding-bottom:3px}
+      header+div{padding-top:2px;padding-bottom:2px}
+      #view-garage:not(.hidden),#view-workshop:not(.hidden){flex-direction:row}
+      #garage-canvas-host,#workshop-canvas-host{min-height:0;min-width:0;height:100%}
+      #view-garage>div:last-child,#view-workshop>div:last-child{width:min(34vw,340px);height:100%;max-height:none;overflow-y:auto;flex-shrink:0;border-top:0}
+      #garage-cards{grid-template-columns:repeat(2,minmax(0,1fr));max-height:none}
+      #ws-camo-grid{grid-template-columns:repeat(3,minmax(0,1fr))}
+    }
+    #rotate-tip{display:none;position:fixed;inset:0;z-index:99990;background:#070b12;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:24px}
+    @media (orientation: portrait){#rotate-tip:not(.off){display:flex}}
+  </style>
+<style>
+body.sade #px-bar{display:none!important}
+body.bilgisiz .row2,body.bilgisiz .gar-filter{display:none!important}
+#garage-cards{display:flex!important;overflow-x:auto;overflow-y:hidden;max-height:none!important}
+#garage-cards>*{flex:0 0 124px}
+#view-garage{flex-direction:column!important}
+#view-garage>div:last-of-type{width:100%!important;max-width:none!important;flex:0 0 auto!important;padding:4px 8px!important}
+#garage-canvas-host{flex:1 1 0!important;width:100%!important;min-height:0!important}
+#gar-detail{position:fixed;right:6px;top:140px;bottom:100px;width:250px;overflow:auto;z-index:35;background:rgba(2,6,23,.92);border-radius:10px;padding:6px!important}
+@media (max-height:600px){header{padding-top:3px!important;padding-bottom:3px!important}}
+</style>
+</head>
+<body class="flex flex-col h-[100dvh] w-full select-none">
+  <!-- Üst Gezinme Çubuğu -->
+  <div id="rotate-tip"><div style="font-size:52px">📱↻</div><b>Telefonu yan çevir</b><button type="button" class="px-4 py-2 rounded-lg bg-slate-800 text-xs" onclick="this.parentNode.classList.add('off')">Dikey devam et</button></div>
+  <header class="shrink-0 flex items-center justify-between gap-2 px-3 py-2 bg-slate-950/95 border-b border-slate-800/90 z-30">
+    <div class="flex items-center gap-2 min-w-0">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-amber-400 to-orange-600 flex items-center justify-center text-slate-950 font-black text-xs shadow-lg shrink-0">ÇS</div>
+      <div class="min-w-0">
+        <div class="text-xs sm:text-sm font-black tracking-tight truncate">Çelik Sektör 3B</div>
+        <div id="hdr-tank-sub" class="text-[10px] text-cyan-300 font-semibold truncate">DREX-07 • Efsanevi</div>
+      </div>
+    </div>
+    <nav class="flex items-center gap-1 shrink-0">
+      <button id="tab-garage" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold transition bg-amber-500 text-slate-950 shadow">Garaj</button>
+      <button id="tab-workshop" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold transition bg-slate-800 text-slate-200 hover:bg-slate-700">Atölye</button>
+      <button id="tab-battle" type="button" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold transition bg-emerald-600 text-white hover:bg-emerald-500">Savaş</button>
+    </nav>
+  </header>
+
+  <!-- İkincil Durum & Ses/LED Şeridi -->
+  <div class="shrink-0 flex items-center justify-between gap-2 px-3 py-1.5 bg-slate-900/90 border-b border-slate-800/80 z-20 overflow-x-auto hide-scroll">
+    <div class="flex items-center gap-1.5 shrink-0">
+      <span class="px-2 py-0.5 rounded-full bg-amber-500/15 border border-amber-400/40 text-amber-300 text-[10px] font-bold">● 2.500.000</span>
+      <span id="hdr-led-badge" class="px-2 py-0.5 rounded-full bg-cyan-500/15 border border-cyan-400/40 text-cyan-300 text-[10px] font-bold">LED: Çakar</span>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <select id="music-select" class="bg-slate-800 text-slate-100 border border-slate-700 rounded-lg px-2 py-1 text-[10px] font-bold outline-none">
+        <option value="off">🎵 Müzik: Kapalı</option>
+        <option value="tactical">🎵 Taktiksel</option>
+        <option value="synth">🎵 Siber Synth</option>
+        <option value="metal">🎵 Ağır Çelik</option>
+        <option value="desert">🎵 Çöl Operasyonu</option>
+      </select>
+      <button id="mute-btn" type="button" class="px-2 py-1 rounded-lg text-[10px] font-bold bg-slate-800 border border-slate-700 text-slate-100">🔊</button>
+      <button id="global-led-btn" type="button" class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold bg-gradient-to-r from-cyan-500 to-blue-600 text-slate-950 shadow">⚡ Çakar</button>
+    </div>
+  </div>
+
+  <!-- ANA İÇERİK ALANI -->
+  <main class="flex-1 min-h-0 relative overflow-hidden">
+
+    <!-- 1) GARAJ SEKME -->
+    <section id="view-garage" data-view="garage" class="w-full h-full flex flex-col overflow-hidden">
+      <div id="garage-canvas-host" class="relative flex-1 min-h-[220px] w-full bg-slate-950 overflow-hidden">
+        <div id="garage-overlay-info" class="absolute top-2.5 left-2.5 right-2.5 flex items-start justify-between gap-2 pointer-events-none z-10">
+          <div class="glass rounded-xl px-3 py-2 max-w-[65%]">
+            <div class="flex items-center gap-2 flex-wrap">
+              <h2 id="gar-tank-name" class="text-sm sm:text-base font-black tracking-tight text-white">DREX-07</h2>
+              <span id="gar-tank-rarity" class="px-2 py-0.5 rounded-full text-[10px] font-black uppercase bg-amber-500/20 text-amber-300 border border-amber-400/50">Efsanevi</span>
+            </div>
+            <div id="gar-tank-role" class="text-[11px] text-slate-300 mt-0.5">Next-Gen Stealth MBT • Çift Namlulu Neon RWS</div>
+          </div>
+          <div class="glass rounded-xl px-2.5 py-2 text-right text-[10px] sm:text-[11px] font-bold space-y-0.5">
+            <div class="text-rose-300">Can: <span id="gar-stat-hp" class="text-white">2000</span></div>
+            <div class="text-amber-300">Hasar: <span id="gar-stat-dmg" class="text-white">320</span></div>
+            <div class="text-cyan-300">Hız: <span id="gar-stat-spd" class="text-white">85 km/s</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="shrink-0 bg-slate-950/95 border-t border-slate-800 px-3 py-2.5 space-y-2 z-20">
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1 overflow-x-auto hide-scroll">
+            <button data-rarity-filter="all" type="button" class="gar-filter px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500 text-slate-950">Tümü</button>
+            <button data-rarity-filter="Divine" type="button" class="gar-filter px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-yellow-200">✧ Divine</button>
+            <button data-rarity-filter="Mitik" type="button" class="gar-filter px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-red-300">✦ Mitik</button>
+            <button data-rarity-filter="Efsanevi" type="button" class="gar-filter px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-amber-300">★ Efsanevi</button>
+            <button data-rarity-filter="Destansı" type="button" class="gar-filter px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-fuchsia-300">◆ Destansı</button>
+            <button data-rarity-filter="Nadir" type="button" class="gar-filter px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-cyan-300">● Nadir</button>
+            <button data-rarity-filter="Sıradan" type="button" class="gar-filter px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300">• Sıradan</button>
+          </div>
+          <div class="flex items-center gap-1.5 shrink-0">
+            <button id="gar-engine-btn" type="button" class="px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 border border-slate-700 text-slate-100">🔊 Motor Sesi</button>
+            <button id="gar-go-battle-btn" type="button" class="px-2.5 py-1 rounded-lg text-[10px] font-black bg-emerald-600 text-white">⚔ Savaşa Çık</button>
+          </div>
+        </div>
+        <div id="garage-cards" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5 max-h-[126px] overflow-y-auto hide-scroll"></div>
+      </div>
+    </section>
+
+    <!-- 2) ATÖLYE SEKME -->
+    <section id="view-workshop" data-view="workshop" class="w-full h-full hidden flex-col overflow-hidden">
+      <div id="workshop-canvas-host" class="relative flex-1 min-h-[240px] w-full bg-slate-950 overflow-hidden">
+        <div class="absolute top-2 left-2.5 glass rounded-xl px-2.5 py-1.5 pointer-events-none z-10">
+          <div id="ws-tank-title" class="text-xs font-black text-white">DREX-07 • Atölye</div>
+          <div class="text-[10px] text-cyan-300 font-semibold">Sürükle: 360° İncele • Kamuflaj her tanka özel kaydedilir</div>
+        </div>
+      </div>
+
+      <div class="shrink-0 max-h-[46%] overflow-y-auto bg-slate-950/95 border-t border-slate-800 px-3 py-2.5 space-y-2.5 z-20 hide-scroll">
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="ws-rotate-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 text-cyan-300 border border-slate-700">🔄 360° Döndür</button>
+          <button id="ws-explode-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-100 border border-slate-700">🧩 Parçalarına Ayır</button>
+          <button id="ws-wire-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-100 border border-slate-700">🕸 Tel Kafes</button>
+          <button id="ws-led-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-extrabold bg-cyan-500 text-slate-950">⚡ Çakar</button>
+          <button id="ws-engine-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-bold bg-slate-800 text-slate-100 border border-slate-700">🔊 Motor Sesi</button>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="ws-cannon-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-black bg-orange-500 text-slate-950 shadow">💥 Top Atış Testi</button>
+          <button id="ws-mg-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-black bg-amber-400 text-slate-950 shadow">🔫 MG Testi</button>
+          <button id="ws-combo-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-black bg-gradient-to-r from-orange-500 to-rose-600 text-white shadow">🔥 Birleşik Test (1 Top + 8 MG)</button>
+          <button id="ws-combo2-btn" type="button" class="px-2.5 py-1.5 rounded-lg text-[11px] font-black bg-gradient-to-r from-rose-600 via-fuchsia-600 to-cyan-500 text-white shadow-lg">🔥 2 Top + 16 MG</button>
+        </div>
+
+        <div>
+          <div class="text-[10px] font-extrabold uppercase tracking-wider text-slate-400 mb-1">Kamuflaj (Bu Tank İçin Kaydedilir)</div>
+          <div id="ws-camo-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-1.5"></div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-0.5">
+          <label class="block text-[10px] font-bold text-slate-300">
+            <div class="flex justify-between mb-0.5"><span>Metalik Parlaklık</span><span id="val-metal">%88</span></div>
+            <input id="sl-metal" type="range" min="10" max="100" value="88" class="w-full" />
+          </label>
+          <label class="block text-[10px] font-bold text-slate-300">
+            <div class="flex justify-between mb-0.5"><span>Yıpranma / Toz</span><span id="val-dust">%20</span></div>
+            <input id="sl-dust" type="range" min="0" max="100" value="20" class="w-full" />
+          </label>
+          <label class="block text-[10px] font-bold text-slate-300">
+            <div class="flex justify-between mb-0.5"><span>Kule Açısı</span><span id="val-turret">0°</span></div>
+            <input id="sl-turret" type="range" min="-180" max="180" value="0" class="w-full" />
+          </label>
+          <label class="block text-[10px] font-bold text-slate-300">
+            <div class="flex justify-between mb-0.5"><span>RWS Namlu Açısı</span><span id="val-rws">0°</span></div>
+            <input id="sl-rws" type="range" min="-180" max="180" value="0" class="w-full" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3) SAVAŞ SEKME (8× WEGO 3v3 - 1440×1440) -->
+    <section id="view-battle" data-view="battle" class="w-full h-full hidden relative overflow-hidden">
+      <div id="battle-canvas-host" class="w-full h-full relative bg-[#c2a278] overflow-hidden"></div>
+
+      <!-- Üst Savaş HUD -->
+      <div class="absolute top-2 left-2 right-2 flex items-start justify-between gap-2 pointer-events-none z-20">
+        <div class="glass rounded-xl px-2.5 py-1.5 flex items-center gap-2 pointer-events-auto">
+          <div class="text-[11px] font-black text-emerald-300">MAVİ: <span id="bat-blue-alive">3</span></div>
+          <div class="text-[10px] text-slate-400">vs</div>
+          <div class="text-[11px] font-black text-rose-300">KIRMIZI: <span id="bat-red-alive">3</span></div>
+          <span class="h-3 w-px bg-slate-700"></span>
+          <div id="bat-phase-label" class="text-[10px] font-extrabold text-amber-300">PLANLAMA</div>
+        </div>
+
+        <div class="flex flex-col items-end gap-1.5 pointer-events-auto">
+          <div class="glass rounded-xl p-1.5 flex flex-col items-center">
+            <canvas id="radar-canvas" width="112" height="112" class="rounded-lg border border-amber-400/35 bg-slate-950/90" style="width:94px;height:94px;"></canvas>
+            <div class="text-[9px] font-extrabold text-amber-300 tracking-wider mt-0.5">RADAR 8× (1440m)</div>
+          </div>
+          <div class="flex items-center gap-1 flex-wrap justify-end">
+            <button id="bat-cam-btn" type="button" class="px-2 py-1 rounded-lg text-[10px] font-extrabold glass text-amber-200 border border-amber-400/40">🎥 Geniş Tepe</button>
+            <button id="bat-auto-btn" type="button" class="px-2 py-1 rounded-lg text-[10px] font-extrabold bg-slate-800 border border-slate-600 text-cyan-300">OTO: KAPALI</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Alt Yetenek & WEGO Çubuğu -->
+      <div class="absolute bottom-2 left-2 right-2 flex flex-col sm:flex-row items-center justify-between gap-2 z-20 pointer-events-none">
+        <div class="flex items-center gap-1.5 pointer-events-auto overflow-x-auto max-w-full hide-scroll">
+          <button data-ability="missile" type="button" class="bat-ab px-2.5 py-1.5 rounded-xl text-[10px] font-black glass border-rose-500/40 text-rose-200">🚀 MİNİ FÜZE</button>
+          <button data-ability="rage" type="button" class="bat-ab px-2.5 py-1.5 rounded-xl text-[10px] font-black glass border-amber-500/40 text-amber-200">🔥 ÖFKE</button>
+          <button data-ability="spread" type="button" class="bat-ab px-2.5 py-1.5 rounded-xl text-[10px] font-black glass border-cyan-500/40 text-cyan-200">💥 YAYILIM</button>
+          <button data-ability="hook" type="button" class="bat-ab px-2.5 py-1.5 rounded-xl text-[10px] font-black glass border-emerald-500/40 text-emerald-200">🪝 KANCA</button>
+        </div>
+        <div class="flex items-center gap-2 pointer-events-auto">
+          <button id="bat-clear-btn" type="button" class="px-3 py-2 rounded-xl text-[11px] font-bold glass text-slate-200">Temizle</button>
+          <button id="bat-exec-btn" type="button" class="px-4 py-2 rounded-xl text-xs font-black bg-gradient-to-r from-emerald-500 to-teal-500 text-slate-950 shadow-lg">▶ TURU BAŞLAT</button>
+        </div>
+      </div>
+
+      <!-- Hasar Yazıları Katmanı -->
+      <div id="battle-fx-layer" class="absolute inset-0 pointer-events-none z-10 overflow-hidden"></div>
+
+      <!-- Maç Sonu İstatistik Modalı -->
+      <div id="battle-end-modal" class="hidden absolute inset-0 bg-slate-950/80 backdrop-blur-sm z-40 flex items-center justify-center p-4">
+        <div class="glass rounded-2xl p-5 max-w-sm w-full text-center space-y-3 border border-amber-400/40 shadow-2xl">
+          <h3 id="end-title" class="text-xl font-black text-amber-300">ZAFER!</h3>
+          <div class="grid grid-cols-2 gap-2 text-xs font-bold bg-slate-900/70 rounded-xl p-3">
+            <div class="text-slate-400">Verilen Hasar</div><div id="end-dmg" class="text-white text-right">0</div>
+            <div class="text-slate-400">İmha</div><div id="end-kills" class="text-emerald-300 text-right">0</div>
+            <div class="text-slate-400">Tur Sayısı</div><div id="end-turns" class="text-cyan-300 text-right">1</div>
+          </div>
+          <div class="flex gap-2 justify-center">
+            <button id="end-rematch-btn" type="button" class="px-4 py-2 rounded-xl text-xs font-black bg-emerald-500 text-slate-950">Yeniden Oyna</button>
+            <button id="end-garage-btn" type="button" class="px-4 py-2 rounded-xl text-xs font-bold bg-slate-700 text-white">Garaja Dön</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Görünür Hata Yakalama Bandı -->
+  <div id="debug-err-bar"></div>
+
+  <!-- TEK SCRIPT BLOĞU (Sıfır Yer Tutucu, Tam Hata Koruması) -->
+  <script>
+  (function () {
+    'use strict';
+
+    const errBar = document.getElementById('debug-err-bar');
+    function showErr(tag, err) {
+      if (!errBar) return;
+      const msg = (err && (err.stack || err.message)) ? String(err.stack || err.message) : String(err);
+      errBar.style.display = 'block';
+      errBar.textContent = '[' + tag + '] ' + msg.slice(0, 420);
+    }
+
+    window.onerror = function (msg, src, line, col, err) {
+      showErr('JS:' + line + ':' + col, err || msg);
+      return false;
+    };
+    window.addEventListener('unhandledrejection', function (e) {
+      showErr('PROMISE', e.reason || 'Unhandled Rejection');
+    });
+
+    if (typeof THREE === 'undefined') {
+      showErr('THREE', 'Three.js r128 CDN yüklenemedi. İnternet bağlantısını kontrol edin.');
+      return;
+    }
+
+    // ==================== VERİ TABLOLARI ====================
+    const MAP_SIZE = 1440;
+    const MAP_HALF = MAP_SIZE * 0.5;
+
+    const CAMO_PALETTES = {
+      desert: { label: 'Çöl',    base: 0xc8a97e, accent: 0x8f734f, metal: 0.48, rough: 0.58, swatch: '#c8a97e' },
+      forest: { label: 'Orman',  base: 0x4b5d3e, accent: 0x2f3b26, metal: 0.44, rough: 0.64, swatch: '#4b5d3e' },
+      winter: { label: 'Kış',    base: 0xd9e1e8, accent: 0x8b98a5, metal: 0.38, rough: 0.56, swatch: '#d9e1e8' },
+      urban:  { label: 'Şehir',  base: 0x6b7280, accent: 0x374151, metal: 0.58, rough: 0.48, swatch: '#6b7280' },
+      carbon: { label: 'Karbon', base: 0x16191f, accent: 0x2a313c, metal: 0.88, rough: 0.24, swatch: '#1e242e' },
+      custom: { label: 'Özel',   base: 0x251a40, accent: 0x6d28d9, metal: 0.92, rough: 0.22, swatch: '#5b21b6' }
+    };
+
+    function safeGetStorage(k, fallback) {
+      try {
+        const v = localStorage.getItem(k);
+        return v && CAMO_PALETTES[v] ? v : fallback;
+      } catch (e) {
+        return fallback;
+      }
+    }
+    function safeSetStorage(k, v) {
+      try { localStorage.setItem(k, v); } catch (e) {}
+    }
+
+    const TANK_CAMOS = {
+firtina: 'carbon',
+      drex13: 'carbon',
+      tx1: 'carbon',
+      indom: 'carbon',
+      drex07: safeGetStorage('camo_drex07', 'carbon'),
+      drexn: safeGetStorage('camo_drexn', 'carbon'),
+      drexM1: safeGetStorage('camo_drexM1', 'carbon'),
+      abrams: safeGetStorage('camo_abrams', 'desert'),
+      altay:  safeGetStorage('camo_altay',  'forest'),
+      t90m:   safeGetStorage('camo_t90m',   'winter'),
+      leo2a7: safeGetStorage('camo_leo2a7', 'urban')
+    };
+
+    const TANK_DEFS = [
+{ id:'firtina', name:'FIRTINA GEN 5', rarity:'Efsanevi', role:'155 mm Kundağı Motorlu Obüs • Topçu Sistemi', hp: 3000, dmg: 600, speed:45, barrelLen:6, flagId:'tr', rwsName:'Akıllı Mühimmat' },
+      { id: 'drex13', name: 'INDOMINUS DREX-13', rarity: 'Divine', role: 'Ağır Drone Komuta Tankı • 4 Drone • Enerji Topu', hp: 4800, dmg: 800, speed: 88, barrelLen: 4.55, flagId: 'drex07', rwsName: 'Otomatik Savunma' },
+      { id: 'indom', name: 'INDOMINUS DREX-12', rarity: 'Mitik', role: 'Ağır Kuşatma Tankı • Enerji Topu • Çift Füze Podu • 2-3 Mürettebat', hp: 4200, dmg: 520, speed: 58, barrelLen: 4.55, flagId: 'drex07', rwsName: 'Çift Füze Podu' },
+      { id: 'drex07', name: 'DREX-07',     rarity: 'Efsanevi', role: 'Next-Gen Stealth MBT • Çift Namlulu Neon RWS', hp: 2800, dmg: 420, speed: 85, barrelLen: 4.6, flagId: 'drex07', rwsName: 'Çift Namlulu Neon RWS' },
+      { id: 'drexn', name: 'DREX-X NEON', rarity: 'Efsanevi', role: 'Referans Tasarım • Bağımsız 4 Namlulu Çift Tüfek', hp: 2800, dmg: 400, speed: 80, barrelLen: 2.9, flagId: 'drex07', rwsName: '2 × 4 Namlulu Tüfek' },
+      { id: 'drexM1', name: 'DREX-M1',     rarity: 'Efsanevi', role: 'iNDOMiNUSREX Özel • Zırhlı Tamburlu RWS',      hp: 2600, dmg: 360, speed: 78, barrelLen: 4.3, flagId: 'drexM1', rwsName: 'Zırhlı Tamburlu RWS' },
+      { id: 'abrams', name: 'M1A2 Abrams', rarity: 'Destansı', role: 'AGT1500 Türbin • CROWS II .50 M2HB',             hp: 2500, dmg: 330, speed: 68, barrelLen: 4.1, flagId: 'usa',    rwsName: 'CROWS II M2HB' },
+      { id:'altay', name:'ALTAY GEN 2', rarity:'Efsanevi', role:'Ana Muharebe Tankı • 120 mm', hp:750, dmg:130, speed:60, barrelLen:4.4, flagId:'tr', rwsName:'Otomatik Savunma Silahı',
+        levels:[[750,130],[850,145],[950,160],[1100,175],[1250,190]], spec:['Zırh 550 • Mürettebat 3 • Taret 360°','120 mm: kritik 195 • bekleme 5 sn • mühimmat 50','Koaksiyel MT • Duman • Aktif koruma • Termal/gece görüşü']},
+      { id:'tx1', name:'T-X1 PREDATOR', rarity:'Efsanevi', role:'GEN 4 Ağır Taarruz Tankı • 130 mm', hp:850, dmg:160, speed:70, barrelLen:4.7, flagId:'tr', rwsName:'Otomatik Makineli',
+        levels:[[850,160],[950,175],[1100,190],[1250,210],[1450,230]], spec:['Zırh 650 • Mürettebat 3 • Taret 360°','130 mm: kritik 240 • bekleme 4.5 sn • mühimmat 70','Roket 8 adet • 100 hasar • 15 sn dolum']},
+      { id: 't90m',   name: 'T-90M',       rarity: 'Nadir',    role: 'Relikt ERA • Kord-MT / UDP T05BV-1',            hp: 2300, dmg: 300, speed: 64, barrelLen: 3.9, flagId: 'ru',     rwsName: 'Kord-MT 12.7mm' },
+      { id: 'leo2a7', name: 'Leopard 2A7', rarity: 'Sıradan',  role: '120mm L/55A1 • FLW 200 RWS',                     hp: 2400, dmg: 320, speed: 72, barrelLen: 4.8, flagId: 'de',     rwsName: 'FLW 200' }
+    ];
+
+    const RARITY_STYLES = {
+      Divine: 'bg-yellow-200/20 text-yellow-100 border-yellow-200',
+      'Mitik': 'bg-red-500/20 text-red-300 border-red-400/60',
+      Efsanevi: 'bg-amber-500/20 text-amber-300 border-amber-400/60',
+      Destansı: 'bg-fuchsia-500/20 text-fuchsia-300 border-fuchsia-400/60',
+      Nadir:    'bg-cyan-500/20 text-cyan-300 border-cyan-400/60',
+      Sıradan:  'bg-slate-600/30 text-slate-200 border-slate-400/50'
+    };
+
+    const CAM_MODES = [
+      { id: 'wide',   label: '🎥 Geniş Tepe' },
+      { id: 'ultra',  label: '🎥 Çok Geniş Tepe' },
+      { id: 'chase',  label: '🎥 Takip / Odak' },
+      { id: 'gunner', label: '🎥 Nişancı Görüşü' },
+      { id: 'commander', label: '🎥 Komutan Kulesi' },
+      { id: 'track', label: '🎥 Palet Yakın' },
+      { id: 'orbit', label: '🎥 Sinematik Dönüş' },
+      { id: 'drone', label: '🎥 Drone Takibi' },
+      { id: 'duel', label: '🎥 Hedef Odak' }
+    ];
+
+    const state = {
+      tab: 'garage',
+      selectedTankId: 'drex13',
+      rarityFilter: 'all',
+      ledMode: 'strobe',
+      metalness: 0.88,
+      dust: 0.20,
+      turretAngleDeg: 0,
+      rwsAngleDeg: 0,
+      autoRotate: true,
+      exploded: false,
+      wireframe: false,
+      music: 'off',
+      muted: false,
+      autoBattle: false,
+      camModeIdx: 0,
+      selectedAbility: null,
+      cameraShake: 0
+    };
+
+    // ==================== GERÇEKÇİ ÇOK KATMANLI BALİSTİK SES MOTORU ====================
+    class SoundEngine {
+      constructor() {
+        this.ctx = null;
+        this.noiseBuffer = null;
+        this.musicTimer = null;
+        this.step = 0;
+        this.lastMgTime = 0;
+      }
+      ensure() {
+        try {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+          if (this.ctx && !this.noiseBuffer) {
+            const len = Math.floor(this.ctx.sampleRate * 2.0);
+            const buf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+            const data = buf.getChannelData(0);
+            for (let i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+            this.noiseBuffer = buf;
+          }
+        } catch (e) {}
+        return this.ctx;
+      }
+      createNoiseSource(durationSec, curvePow) {
+        const ctx = this.ctx;
+        const n = Math.max(1, Math.min(this.noiseBuffer.length, Math.floor(ctx.sampleRate * durationSec)));
+        const buf = ctx.createBuffer(1, n, ctx.sampleRate);
+        const srcData = this.noiseBuffer.getChannelData(0);
+        const dstData = buf.getChannelData(0);
+        const pow = curvePow || 1.6;
+        for (let i = 0; i < n; i++) dstData[i] = srcData[i] * Math.pow(1 - i / n, pow);
+        const s = ctx.createBufferSource();
+        s.buffer = buf;
+        return s;
+      }
+      playEngine(tankId) {
+        if (state.muted) return;
+        const ctx = this.ensure(); if (!ctx) return;
+        const now = ctx.currentTime;
+        const profiles = {
+          drex07: { type: 'sawtooth', base: 165, filter: 820, dur: 1.15 },
+          drexM1: { type: 'sawtooth', base: 72,  filter: 410, dur: 1.10 },
+          abrams: { type: 'sawtooth', base: 152, filter: 760, dur: 1.20 },
+          altay:  { type: 'triangle', base: 64,  filter: 340, dur: 1.05 },
+          t90m:   { type: 'triangle', base: 46,  filter: 260, dur: 1.10 },
+          leo2a7: { type: 'triangle', base: 58,  filter: 320, dur: 1.05 }
+        };
+        const p = profiles[tankId] || profiles.drex07;
+        const osc = ctx.createOscillator();
+        const sub = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = p.type;
+        osc.frequency.setValueAtTime(p.base, now);
+        osc.frequency.exponentialRampToValueAtTime(p.base * 1.7, now + 0.38);
+        osc.frequency.exponentialRampToValueAtTime(p.base * 0.92, now + p.dur);
+        sub.type = 'sine';
+        sub.frequency.setValueAtTime(p.base * 0.5, now);
+        const filter = ctx.createBiquadFilter();
+        filter.type = 'lowpass';
+        filter.frequency.setValueAtTime(p.filter, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.linearRampToValueAtTime(0.14, now + 0.14);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + p.dur);
+        osc.connect(filter); sub.connect(filter); filter.connect(gain); gain.connect(ctx.destination);
+        osc.start(now); sub.start(now); osc.stop(now + p.dur + 0.05); sub.stop(now + p.dur + 0.05);
+      }
+      playCannon(tankId) {
+        if (state.muted) return;
+        const ctx = this.ensure(); if (!ctx || !this.noiseBuffer) return;
+        const now = ctx.currentTime;
+
+        const cfg = {
+          drex07: { sub: 145, punch: 310, crackHz: 4600, blastHz: 2500, echoDelay: 0.11, gain: 0.36 },
+          drexM1: { sub: 112, punch: 215, crackHz: 3200, blastHz: 1850, echoDelay: 0.13, gain: 0.38 },
+          abrams: { sub: 105, punch: 195, crackHz: 2900, blastHz: 1650, echoDelay: 0.14, gain: 0.36 },
+          altay:  { sub: 108, punch: 205, crackHz: 3000, blastHz: 1700, echoDelay: 0.13, gain: 0.36 },
+          t90m:   { sub: 94,  punch: 168, crackHz: 2400, blastHz: 1380, echoDelay: 0.15, gain: 0.37 },
+          leo2a7: { sub: 114, punch: 225, crackHz: 3400, blastHz: 1950, echoDelay: 0.12, gain: 0.36 }
+        }[tankId] || { sub: 108, punch: 200, crackHz: 3000, blastHz: 1700, echoDelay: 0.13, gain: 0.36 };
+
+        // 1) Süpersonik namlu çıkışı çatlaması (crack impulse)
+        const crack = this.createNoiseSource(0.085, 3.2);
+        const crackHp = ctx.createBiquadFilter();
+        crackHp.type = 'highpass';
+        crackHp.frequency.setValueAtTime(cfg.crackHz * 0.45, now);
+        const crackGain = ctx.createGain();
+        crackGain.gain.setValueAtTime(cfg.gain * 0.95, now);
+        crackGain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+        crack.connect(crackHp); crackHp.connect(crackGain); crackGain.connect(ctx.destination);
+        crack.start(now);
+
+        // 2) Göğüste hissedilen alt-bas darbesi (chest thump)
+        const subOsc = ctx.createOscillator();
+        const subGain = ctx.createGain();
+        subOsc.type = 'sine';
+        subOsc.frequency.setValueAtTime(cfg.sub, now);
+        subOsc.frequency.exponentialRampToValueAtTime(22, now + 0.56);
+        subGain.gain.setValueAtTime(cfg.gain * 1.15, now);
+        subGain.gain.exponentialRampToValueAtTime(0.001, now + 0.60);
+        subOsc.connect(subGain); subGain.connect(ctx.destination);
+        subOsc.start(now); subOsc.stop(now + 0.62);
+
+        // 3) Ana barut patlaması (filtered blast)
+        const blast = this.createNoiseSource(0.55, 1.65);
+        const blastLp = ctx.createBiquadFilter();
+        blastLp.type = 'lowpass';
+        blastLp.frequency.setValueAtTime(cfg.blastHz, now);
+        blastLp.frequency.exponentialRampToValueAtTime(165, now + 0.52);
+        const blastGain = ctx.createGain();
+        blastGain.gain.setValueAtTime(cfg.gain * 0.85, now);
+        blastGain.gain.exponentialRampToValueAtTime(0.001, now + 0.55);
+        blast.connect(blastLp); blastLp.connect(blastGain); blastGain.connect(ctx.destination);
+        blast.start(now);
+
+        // 4) Kama / metalik mekanizma tıkırtısı (breech clank)
+        const clank = ctx.createOscillator();
+        const clankGain = ctx.createGain();
+        clank.type = 'triangle';
+        clank.frequency.setValueAtTime(cfg.punch * 2.4, now + 0.045);
+        clank.frequency.exponentialRampToValueAtTime(520, now + 0.13);
+        clankGain.gain.setValueAtTime(0.001, now);
+        clankGain.gain.setValueAtTime(0.11, now + 0.045);
+        clankGain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+        clank.connect(clankGain); clankGain.connect(ctx.destination);
+        clank.start(now + 0.04); clank.stop(now + 0.16);
+
+        // 5) Kanyon yankısı (reverb echo tail)
+        const echo = this.createNoiseSource(0.75, 1.25);
+        const echoBp = ctx.createBiquadFilter();
+        echoBp.type = 'bandpass';
+        echoBp.frequency.setValueAtTime(540, now + cfg.echoDelay);
+        echoBp.Q.value = 0.8;
+        const echoGain = ctx.createGain();
+        echoGain.gain.setValueAtTime(0.001, now);
+        echoGain.gain.linearRampToValueAtTime(cfg.gain * 0.34, now + cfg.echoDelay + 0.04);
+        echoGain.gain.exponentialRampToValueAtTime(0.001, now + cfg.echoDelay + 0.72);
+        echo.connect(echoBp); echoBp.connect(echoGain); echoGain.connect(ctx.destination);
+        echo.start(now + cfg.echoDelay);
+
+        state.cameraShake = Math.min(1.0, state.cameraShake + 0.45);
+      }
+      playMG(tankId) {
+        if (state.muted) return;
+        const ctx = this.ensure(); if (!ctx || !this.noiseBuffer) return;
+        const now = ctx.currentTime;
+        if (now - this.lastMgTime < 0.032) return;
+        this.lastMgTime = now;
+
+        const profiles = {
+          drex07: { freq: 2350, q: 2.6, dur: 0.052, vol: 0.15, punch: 440, harm: 960 },
+          drexM1: { freq: 660,  q: 1.3, dur: 0.082, vol: 0.19, punch: 118, harm: 0 },
+          abrams: { freq: 1220, q: 1.6, dur: 0.072, vol: 0.17, punch: 168, harm: 0 },
+          altay:  { freq: 1120, q: 1.8, dur: 0.064, vol: 0.16, punch: 152, harm: 0 },
+          t90m:   { freq: 790,  q: 1.4, dur: 0.076, vol: 0.18, punch: 126, harm: 0 },
+          leo2a7: { freq: 1560, q: 2.1, dur: 0.058, vol: 0.16, punch: 210, harm: 0 }
+        };
+        const p = profiles[tankId] || profiles.abrams;
+
+        const src = this.createNoiseSource(p.dur, 2.1);
+        const bp = ctx.createBiquadFilter();
+        bp.type = 'bandpass'; bp.frequency.setValueAtTime(p.freq, now); bp.Q.value = p.q;
+        const g = ctx.createGain();
+        g.gain.setValueAtTime(p.vol, now);
+        g.gain.exponentialRampToValueAtTime(0.001, now + p.dur);
+        src.connect(bp); bp.connect(g); g.connect(ctx.destination);
+        src.start(now);
+
+        const po = ctx.createOscillator();
+        const pg = ctx.createGain();
+        po.type = 'triangle';
+        po.frequency.setValueAtTime(p.punch, now);
+        po.frequency.exponentialRampToValueAtTime(42, now + p.dur);
+        pg.gain.setValueAtTime(p.vol * 0.75, now);
+        pg.gain.exponentialRampToValueAtTime(0.001, now + p.dur);
+        po.connect(pg); pg.connect(ctx.destination);
+        po.start(now); po.stop(now + p.dur + 0.01);
+
+        if (p.harm > 0) {
+          const ho = ctx.createOscillator();
+          const hg = ctx.createGain();
+          ho.type = 'sine';
+          ho.frequency.setValueAtTime(p.harm, now);
+          ho.frequency.exponentialRampToValueAtTime(p.harm * 0.45, now + p.dur * 0.9);
+          hg.gain.setValueAtTime(0.05, now);
+          hg.gain.exponentialRampToValueAtTime(0.001, now + p.dur * 0.9);
+          ho.connect(hg); hg.connect(ctx.destination);
+          ho.start(now); ho.stop(now + p.dur);
+        }
+
+        state.cameraShake = Math.min(1.0, state.cameraShake + 0.06);
+      }
+      setMusic(mode) {
+        if (this.musicTimer) { clearInterval(this.musicTimer); this.musicTimer = null; }
+        if (mode === 'off') return;
+        const scales = {
+          tactical: [110, 130.8, 146.8, 164.8],
+          synth:    [98, 123.5, 146.8, 196],
+          metal:    [82.4, 82.4, 98, 73.4],
+          desert:   [110, 116.5, 146.8, 164.8]
+        };
+        const notes = scales[mode] || scales.tactical;
+        this.musicTimer = setInterval(() => {
+          if (state.muted) return;
+          const ctx = this.ensure(); if (!ctx) return;
+          const now = ctx.currentTime;
+          const f = notes[this.step % notes.length];
+          this.step++;
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = mode === 'metal' ? 'sawtooth' : 'triangle';
+          o.frequency.setValueAtTime(f, now);
+          g.gain.setValueAtTime(0.001, now);
+          g.gain.linearRampToValueAtTime(0.028, now + 0.04);
+          g.gain.exponentialRampToValueAtTime(0.001, now + 0.34);
+          const lp = ctx.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 420;
+          o.connect(lp); lp.connect(g); g.connect(ctx.destination);
+          o.start(now); o.stop(now + 0.36);
+        }, 380);
+      }
+    }
+    const audio = new SoundEngine();
+
+    window.addEventListener('pointerdown', function unlockOnce() {
+      audio.ensure();
+      window.removeEventListener('pointerdown', unlockOnce);
+    }, { passive: true });
+
+    // ==================== THREE.JS RENDERER & ORTAM HARİTASI ====================
+    const LOW = window.matchMedia('(pointer: coarse)').matches;
+    const renderer = new THREE.WebGLRenderer({ antialias: !LOW });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, LOW ? 1.25 : 2));
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.enabled = !LOW;
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.38;
+
+    renderer.domElement.addEventListener('webglcontextlost', (e) => {
+      e.preventDefault();
+      renderer.shadowMap.enabled = false;
+      setTimeout(() => { if (renderer.getContext().isContextLost() && !document.getElementById('gl-reload')) { const b = document.createElement('button'); b.id = 'gl-reload'; b.textContent = '↻ Görüntüyü yeniden yükle'; b.style.cssText = 'position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);z-index:100000;padding:14px 18px;border-radius:10px;background:#f59e0b;color:#000;font-weight:800'; b.onclick = () => location.reload(); document.body.appendChild(b); } }, 3000);
+      showErr('WEBGL', 'WebGL bağlamı geçici olarak kayboldu, geri yükleniyor...');
+    });
+    renderer.domElement.addEventListener('webglcontextrestored', () => {
+      if (errBar) errBar.style.display = 'none';
+      const b = document.getElementById('gl-reload'); if (b) b.remove();
+      resizeRenderer();
+    });
+
+    function createStudioEnvMap() {
+      try {
+        const pmrem = new THREE.PMREMGenerator(renderer);
+        pmrem.compileEquirectangularShader();
+        const c = document.createElement('canvas');
+        c.width = 512; c.height = 256;
+        const ctx = c.getContext('2d');
+        const g = ctx.createLinearGradient(0, 0, 0, 256);
+        g.addColorStop(0.0, '#1e3a5f');
+        g.addColorStop(0.35, '#94a3b8');
+        g.addColorStop(0.5, '#f8fafc');
+        g.addColorStop(0.52, '#334155');
+        g.addColorStop(1.0, '#0f172a');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, 512, 256);
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(60, 28, 120, 18);
+        ctx.fillRect(280, 24, 160, 22);
+        const tex = new THREE.CanvasTexture(c);
+        tex.mapping = THREE.EquirectangularReflectionMapping;
+        const env = pmrem.fromEquirectangular(tex).texture;
+        tex.dispose();
+        pmrem.dispose();
+        return env;
+      } catch (e) {
+        return null;
+      }
+    }
+    const studioEnv = createStudioEnvMap();
+
+    // HDR LED yöneticisi
+    const ledMaterials = [];
+    function applyLedStyle(mat, baseColor, isStrobeUnit, unitPhase) {
+      mat.color.setHex(baseColor);
+      mat.emissive.setHex(baseColor);
+      mat.toneMapped = false;
+      mat.userData = { baseColor, isStrobeUnit: !!isStrobeUnit, unitPhase: unitPhase || 0 };
+      ledMaterials.push(mat);
+      return mat;
+    }
+
+    function updateLeds(elapsedSec) {
+      for (let i = 0; i < ledMaterials.length; i++) {
+        const m = ledMaterials[i];
+        const ud = m.userData;
+        if (!ud) continue;
+        if (state.ledMode === 'off') { m.emissiveIntensity = 0; continue; }
+        if (state.ledMode === 'steady') { m.emissiveIntensity = ud.isStrobeUnit ? 4.4 : 3.4; continue; }
+        const period = 2.0;
+        const t = ((elapsedSec / period) + ud.unitPhase) % 1.0;
+        const doublePulse = (t < 0.24) || (t > 0.34 && t < 0.58);
+        m.emissiveIntensity = ud.isStrobeUnit ? (doublePulse ? 7.2 : 0.08) : (doublePulse ? 5.2 : 0.22);
+      }
+    }
+
+    // ==================== GERÇEK ÜLKE & ASKERİ ANTEN BAYRAKLARI ====================
+    function drawStar(ctx, cx, cy, spikes, outerR, innerR, rotRad) {
+      let rot = Math.PI / 2 * 3 + (rotRad || 0);
+      const step = Math.PI / spikes;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - outerR);
+      for (let i = 0; i < spikes; i++) {
+        ctx.lineTo(cx + Math.cos(rot) * outerR, cy + Math.sin(rot) * outerR);
+        rot += step;
+        ctx.lineTo(cx + Math.cos(rot) * innerR, cy + Math.sin(rot) * innerR);
+        rot += step;
+      }
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    function makeRealFlagTexture(flagId) {
+      const w = 256, h = 160;
+      const c = document.createElement('canvas');
+      c.width = w; c.height = h;
+      const ctx = c.getContext('2d');
+
+      if (flagId === 'tr') {
+        // Türk Bayrağı (kırmızı zemin, hilal ve yıldız)
+        ctx.fillStyle = '#e30a17';
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(w * 0.38, h * 0.5, h * 0.27, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#e30a17';
+        ctx.beginPath();
+        ctx.arc(w * 0.425, h * 0.5, h * 0.215, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#ffffff';
+        drawStar(ctx, w * 0.61, h * 0.5, 5, h * 0.125, h * 0.05, -0.32);
+      } else if (flagId === 'usa') {
+        // ABD Bayrağı (13 şerit + mavi kanton + yıldızlar)
+        const stripeH = h / 13;
+        for (let i = 0; i < 13; i++) {
+          ctx.fillStyle = (i % 2 === 0) ? '#b22234' : '#ffffff';
+          ctx.fillRect(0, i * stripeH, w, stripeH + 0.5);
+        }
+        const cw = w * 0.42, ch = stripeH * 7;
+        ctx.fillStyle = '#3c3b6e';
+        ctx.fillRect(0, 0, cw, ch);
+        ctx.fillStyle = '#ffffff';
+        for (let r = 0; r < 5; r++) {
+          for (let col = 0; col < 6; col++) {
+            drawStar(ctx, (col + 0.65) * (cw / 6.2), (r + 0.65) * (ch / 5.2), 5, 5.2, 2.2, 0);
+          }
+        }
+      } else if (flagId === 'de') {
+        // Almanya Bayrağı (siyah / kırmızı / altın sarısı)
+        const bh = h / 3;
+        ctx.fillStyle = '#000000'; ctx.fillRect(0, 0, w, bh);
+        ctx.fillStyle = '#dd0000'; ctx.fillRect(0, bh, w, bh);
+        ctx.fillStyle = '#ffce00'; ctx.fillRect(0, bh * 2, w, bh);
+      } else if (flagId === 'ru') {
+        // Rusya Bayrağı (beyaz / mavi / kırmızı)
+        const bh = h / 3;
+        ctx.fillStyle = '#ffffff'; ctx.fillRect(0, 0, w, bh);
+        ctx.fillStyle = '#0039a6'; ctx.fillRect(0, bh, w, bh);
+        ctx.fillStyle = '#d52b1e'; ctx.fillRect(0, bh * 2, w, bh);
+      } else if (flagId === 'drex07') {
+        // DREX-07 Taktik Siber Flaması
+        const g = ctx.createLinearGradient(0, 0, w, 0);
+        g.addColorStop(0, '#071326');
+        g.addColorStop(0.55, '#0c4a6e');
+        g.addColorStop(1, '#0284c7');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+        ctx.strokeStyle = '#38bdf8';
+        ctx.lineWidth = 5;
+        ctx.beginPath();
+        ctx.moveTo(0, h * 0.22); ctx.lineTo(w * 0.72, h * 0.22); ctx.lineTo(w, h * 0.5); ctx.lineTo(w * 0.72, h * 0.78); ctx.lineTo(0, h * 0.78);
+        ctx.stroke();
+        ctx.fillStyle = '#e0f2fe';
+        ctx.font = '900 32px Inter, sans-serif';
+        ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+        ctx.fillText('DREX-07', w * 0.45, h * 0.52);
+      } else {
+        // DREX-M1 Taktik Kızıl/Karbon Flaması + Yıldız
+        const g = ctx.createLinearGradient(0, 0, w, 0);
+        g.addColorStop(0, '#18090d');
+        g.addColorStop(0.6, '#7f1d1d');
+        g.addColorStop(1, '#dc2626');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
+        ctx.fillStyle = '#fecaca';
+        drawStar(ctx, w * 0.24, h * 0.5, 5, 26, 11, 0);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 32px Inter, sans-serif';
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillText('REX-M1', w * 0.42, h * 0.52);
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.needsUpdate = true;
+      return tex;
+    }
+
+    function makeDrexM1SkirtTexture() {
+      const c = document.createElement('canvas'); c.width = 512; c.height = 128;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#111318'; ctx.fillRect(0, 0, 512, 128);
+      ctx.fillStyle = '#ff1133'; ctx.fillRect(0, 8, 512, 6); ctx.fillRect(0, 114, 512, 6);
+      ctx.beginPath(); ctx.moveTo(20, 114); ctx.lineTo(65, 14); ctx.lineTo(82, 14); ctx.lineTo(37, 114); ctx.fill();
+      ctx.save(); ctx.translate(105, 64); ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath(); ctx.moveTo(-28,-18); ctx.lineTo(18,-24); ctx.lineTo(36,-6); ctx.lineTo(32,8);
+      ctx.lineTo(8,10); ctx.lineTo(24,22); ctx.lineTo(-10,26); ctx.lineTo(-30,8); ctx.closePath(); ctx.fill();
+      ctx.fillStyle = '#ff1133'; ctx.beginPath(); ctx.arc(6,-8,5,0,Math.PI*2); ctx.fill(); ctx.restore();
+      ctx.fillStyle = '#f8fafc'; ctx.font = '900 38px Inter, sans-serif';
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillText('iNDOMiNUSREX', 162, 66);
+      return new THREE.CanvasTexture(c);
+    }
+
+    function createHealthBarSprite(name, team) {
+      const c = document.createElement('canvas');
+      c.width = 256; c.height = 68;
+      const ctx = c.getContext('2d');
+      const tex = new THREE.CanvasTexture(c);
+      const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: false });
+      const sprite = new THREE.Sprite(mat);
+      sprite.scale.set(9.5, 2.5, 1);
+      sprite.renderOrder = 10;
+
+      function update(hp, maxHp) {
+        const pct = Math.max(0, Math.min(1, hp / Math.max(1, maxHp)));
+        ctx.clearRect(0, 0, 256, 68);
+        ctx.fillStyle = 'rgba(7, 11, 18, 0.85)';
+        ctx.fillRect(6, 6, 244, 56);
+        ctx.strokeStyle = team === 'blue' ? '#38bdf8' : '#fb7185';
+        ctx.lineWidth = 4;
+        ctx.strokeRect(6, 6, 244, 56);
+        ctx.fillStyle = '#f8fafc';
+        ctx.font = 'bold 20px Inter, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText(name + ' (' + Math.max(0, Math.round(hp)) + ')', 128, 30);
+        ctx.fillStyle = '#1e293b';
+        ctx.fillRect(20, 40, 216, 14);
+        ctx.fillStyle = pct > 0.55 ? '#22c55e' : (pct > 0.25 ? '#eab308' : '#ef4444');
+        ctx.fillRect(20, 40, Math.round(216 * pct), 14);
+        tex.needsUpdate = true;
+      }
+      update(100, 100);
+      sprite.userData = { update };
+      return sprite;
+    }
+
+    // ==================== 6 EŞSİZ RWS MAKİNELİ TÜFEK KULESİ ====================
+    function buildRWS(tankId, neonHex) {
+      const rws = new THREE.Group();
+      const darkMetal = new THREE.MeshStandardMaterial({ color: 0x20252d, metalness: 0.85, roughness: 0.30 });
+      const gunMetal  = new THREE.MeshStandardMaterial({ color: 0x13161b, metalness: 0.94, roughness: 0.22 });
+      const lensMat   = applyLedStyle(new THREE.MeshStandardMaterial({ color: neonHex, emissive: neonHex, emissiveIntensity: 3.2 }), neonHex, false, 0.2);
+
+      const muzzles = [];
+      const barrels = [];
+
+      if (tankId === 'drex07') {
+        rws.add(new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.40, 0.18, 12), darkMetal));
+        const opticHead = new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.30, 0.40), darkMetal);
+        opticHead.position.set(0, 0.38, 0.04); rws.add(opticHead);
+        [-0.09, 0.09].forEach(ox => {
+          const lens = new THREE.Mesh(new THREE.CylinderGeometry(0.055, 0.055, 0.05, 16), lensMat);
+          lens.rotation.x = Math.PI / 2; lens.position.set(ox, 0.38, 0.25); rws.add(lens);
+        });
+        const ringMat = applyLedStyle(new THREE.MeshStandardMaterial({ color: 0x00e5ff, emissive: 0x00e5ff, emissiveIntensity: 4.0 }), 0x00e5ff, false, 0);
+        [-0.30, 0.30].forEach((sideX, idx) => {
+          const pod = new THREE.Group(); pod.position.set(sideX, 0.22, 0);
+          pod.add(new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.18, 0.58), darkMetal));
+          const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.042, 0.96, 12), gunMetal);
+          barrel.rotation.x = Math.PI / 2; barrel.position.set(0, 0.02, 0.62); pod.add(barrel);
+          [0.34, 0.58, 0.82].forEach(rz => {
+            const ring = new THREE.Mesh(new THREE.TorusGeometry(0.044, 0.010, 8, 16), ringMat);
+            ring.position.set(0, 0.02, rz); pod.add(ring);
+          });
+          const muzzle = new THREE.Object3D();
+          muzzle.name = idx === 0 ? 'rwsMuzzleL' : 'rwsMuzzleR';
+          muzzle.position.set(0, 0.02, 1.14); pod.add(muzzle);
+          rws.add(pod); barrels.push(pod); muzzles.push(muzzle);
+        });
+      } else if (tankId === 'drexM1') {
+        const redLed = applyLedStyle(new THREE.MeshStandardMaterial({ color: 0xff1133, emissive: 0xff1133, emissiveIntensity: 4.2 }), 0xff1133, false, 0);
+        rws.add(new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.20, 0.48), darkMetal));
+        const shield = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.28, 0.52), darkMetal);
+        shield.position.set(0, 0.24, -0.02); rws.add(shield);
+        const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.18, 16), gunMetal);
+        drum.rotation.z = Math.PI / 2; drum.position.set(-0.29, 0.24, 0.06); rws.add(drum);
+        const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.03, 0.54), redLed);
+        stripe.position.set(0, 0.34, -0.02); rws.add(stripe);
+        const pod = new THREE.Group();
+        const b = new THREE.Mesh(new THREE.CylinderGeometry(0.036, 0.048, 0.90, 12), gunMetal);
+        b.rotation.x = Math.PI / 2; b.position.set(0, 0.24, 0.60); pod.add(b);
+        const m = new THREE.Object3D(); m.position.set(0, 0.24, 1.08); pod.add(m);
+        rws.add(pod); barrels.push(pod); muzzles.push(m);
+      } else if (tankId === 'abrams') {
+        rws.add(new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.22, 0.36), darkMetal));
+        const ammo = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.22, 0.32), darkMetal);
+        ammo.position.set(-0.27, 0.18, 0); rws.add(ammo);
+        const optic = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.20, 0.28), darkMetal);
+        optic.position.set(0.24, 0.20, 0.04); rws.add(optic);
+        const pod = new THREE.Group();
+        const jacket = new THREE.Mesh(new THREE.CylinderGeometry(0.044, 0.048, 0.45, 10), gunMetal);
+        jacket.rotation.x = Math.PI / 2; jacket.position.set(0, 0.22, 0.36); pod.add(jacket);
+        const b = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.032, 0.92, 10), gunMetal);
+        b.rotation.x = Math.PI / 2; b.position.set(0, 0.22, 0.62); pod.add(b);
+        const m = new THREE.Object3D(); m.position.set(0, 0.22, 1.12); pod.add(m);
+        rws.add(pod); barrels.push(pod); muzzles.push(m);
+      } else if (tankId === 'altay') {
+        rws.add(new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.26, 0.28, 12), darkMetal));
+        const cam = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.26, 0.28), darkMetal);
+        cam.position.set(0.22, 0.26, 0.06); rws.add(cam);
+        const ammo = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.20, 0.26), darkMetal);
+        ammo.position.set(-0.22, 0.22, -0.02); rws.add(ammo);
+        const pod = new THREE.Group();
+        const b = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.038, 0.90, 10), gunMetal);
+        b.rotation.x = Math.PI / 2; b.position.set(0, 0.28, 0.56); pod.add(b);
+        const m = new THREE.Object3D(); m.position.set(0, 0.28, 1.04); pod.add(m);
+        rws.add(pod); barrels.push(pod); muzzles.push(m);
+      } else if (tankId === 't90m') {
+        rws.add(new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.28, 0.14, 12), darkMetal));
+        const ammo = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.16, 0.42), darkMetal);
+        ammo.position.set(0.22, 0.16, 0); rws.add(ammo);
+        const sight = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.22, 12), darkMetal);
+        sight.position.set(-0.18, 0.18, 0.06); rws.add(sight);
+        const pod = new THREE.Group();
+        const b = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.030, 0.96, 10), gunMetal);
+        b.rotation.x = Math.PI / 2; b.position.set(0, 0.18, 0.58); pod.add(b);
+        const flash = new THREE.Mesh(new THREE.ConeGeometry(0.042, 0.12, 8), gunMetal);
+        flash.rotation.x = -Math.PI / 2; flash.position.set(0, 0.18, 1.08); pod.add(flash);
+        const m = new THREE.Object3D(); m.position.set(0, 0.18, 1.15); pod.add(m);
+        rws.add(pod); barrels.push(pod); muzzles.push(m);
+      } else {
+        rws.add(new THREE.Mesh(new THREE.BoxGeometry(0.34, 0.22, 0.46), darkMetal));
+        const sensor = new THREE.Mesh(new THREE.BoxGeometry(0.15, 0.18, 0.26), darkMetal);
+        sensor.position.set(-0.24, 0.16, 0.08); rws.add(sensor);
+        const counter = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.14, 0.22), darkMetal);
+        counter.position.set(0, 0.12, -0.32); rws.add(counter);
+        const pod = new THREE.Group();
+        const b = new THREE.Mesh(new THREE.CylinderGeometry(0.026, 0.034, 0.92, 10), gunMetal);
+        b.rotation.x = Math.PI / 2; b.position.set(0, 0.18, 0.56); pod.add(b);
+        const m = new THREE.Object3D(); m.position.set(0, 0.18, 1.05); pod.add(m);
+        rws.add(pod); barrels.push(pod); muzzles.push(m);
+      }
+
+      rws.userData = { muzzles, barrels, nextBarrel: 0 };
+      return rws;
+    }
+
+    // ==================== 3B TANK MODELİ OLUŞTURUCU ====================
+    let armorTex = null;
+    function armorTexture() {
+      if (armorTex) return armorTex;
+      const c = document.createElement('canvas'); c.width = c.height = 512;
+      const x = c.getContext('2d'); x.fillStyle = '#d4d4d4'; x.fillRect(0, 0, 512, 512);
+      const R = Math.random;
+      for (let i = 0; i < 9000; i++) { const v = 170 + R() * 85 | 0; x.fillStyle = 'rgba(' + v + ',' + v + ',' + v + ',.35)'; x.fillRect(R() * 512, R() * 512, 1 + R() * 3, 1 + R() * 3); }
+      for (let i = 0; i < 26; i++) {
+        const px = R() * 440, py = R() * 440, w = 60 + R() * 170, h = 50 + R() * 130;
+        x.strokeStyle = '#555'; x.lineWidth = 3; x.strokeRect(px, py, w, h);
+        x.strokeStyle = '#f4f4f4'; x.lineWidth = 1; x.strokeRect(px + 3, py + 3, w - 6, h - 6);
+        x.fillStyle = '#666'; [[9, 9], [w - 9, 9], [9, h - 9], [w - 9, h - 9]].forEach(q => { x.beginPath(); x.arc(px + q[0], py + q[1], 3, 0, 7); x.fill(); });
+      }
+      for (let i = 0; i < 170; i++) {
+        const px = R() * 512, py = R() * 512;
+        x.strokeStyle = R() < 0.5 ? 'rgba(255,255,255,.55)' : 'rgba(40,40,40,.45)'; x.lineWidth = 0.5 + R();
+        x.beginPath(); x.moveTo(px, py); x.lineTo(px + (R() - 0.5) * 34, py + (R() - 0.5) * 12); x.stroke();
+      }
+      armorTex = new THREE.CanvasTexture(c);
+      armorTex.wrapS = armorTex.wrapT = THREE.RepeatWrapping;
+      armorTex.anisotropy = renderer.capabilities.getMaxAnisotropy();
+      return armorTex;
+    }
+
+    function buildDrexRef(camoKey) {
+      const G = () => new THREE.Group();
+      const root = G(), hullGroup = G(), turretGroup = G(), barrelGroup = G(), leftTrackGroup = G(), rightTrackGroup = G(), skirtGroup = G(), rwsPivot = G();
+      const pal = camoKey === 'carbon' ? null : CAMO_PALETTES[camoKey];
+      const std = (color, metalness, roughness) => new THREE.MeshStandardMaterial({ color, metalness, roughness, wireframe: state.wireframe });
+      const armor = std(pal ? pal.base : 0x4a5162, 0.55, 0.52), plate = std(pal ? pal.accent : 0x5b6375, 0.55, 0.48),
+        dark = std(0x232833, 0.7, 0.5), black = std(0x12151b, 0.6, 0.6);
+      const glow = (c) => applyLedStyle(new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.7 }), c, false, 0);
+      const cyan = glow(0x00d9ff), red = glow(0xff2233);
+      const add = (g, geo, mat, x, y, z, rx, ry, rz) => {
+        const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx || 0, ry || 0, rz || 0);
+        m.castShadow = true; m.receiveShadow = true; g.add(m); return m;
+      };
+      const box = (g, mat, w, h, d, x, y, z, rx, ry, rz) => add(g, new THREE.BoxGeometry(w, h, d), mat, x, y, z, rx, ry, rz);
+      const cyl = (g, mat, r, h, n, x, y, z, rx, ry, rz) => add(g, new THREE.CylinderGeometry(r, r, h, n), mat, x, y, z, rx, ry, rz);
+      const shape = (pts) => { const s = new THREE.Shape(); pts.forEach((p, i) => i ? s.lineTo(p[0], p[1]) : s.moveTo(p[0], p[1])); return s; };
+      const ext = (pts, depth) => new THREE.ExtrudeGeometry(shape(pts), { depth, bevelEnabled: true, bevelSize: 0.04, bevelThickness: 0.04, bevelSegments: 1 });
+      // yan profil: [z, y]
+      const side = (g, mat, pts, width, x) => { const geo = ext(pts, width); geo.rotateY(-Math.PI / 2); geo.translate(width / 2, 0, 0); return add(g, geo, mat, x, 0, 0); };
+      // üstten görünüm: [x, z], üst yüzey daraltılır
+      const top = (g, mat, pts, y, h, sx, sz) => {
+        const geo = ext(pts.map(p => [p[0], -p[1]]), h); geo.rotateX(-Math.PI / 2);
+        const a = geo.attributes.position;
+        for (let i = 0; i < a.count; i++) if (a.getY(i) > h / 2) { a.setX(i, a.getX(i) * sx); a.setZ(i, a.getZ(i) * sz); }
+        geo.computeVertexNormals(); return add(g, geo, mat, 0, y, 0);
+      };
+
+      side(hullGroup, armor, [[-3.3,0.75],[2.6,0.7],[3.3,1.05],[2.2,1.55],[-3.2,1.58],[-3.4,1.3]], 2.3, 0);
+      side(hullGroup, plate, [[0.3,1.52],[2.3,1.45],[2.95,1.18],[2.9,1.3],[2.25,1.6],[0.5,1.68]], 1.2, 0);
+      [-1, 1].forEach(e => {
+        const track = e < 0 ? leftTrackGroup : rightTrackGroup, x = e * 1.52;
+        for (let i = 0; i < 7; i++) {
+          const z = 2.08 - i * 0.74;
+          cyl(track, black, 0.35, 0.56, 24, x, 0.45, z, 0, 0, Math.PI / 2);
+          cyl(track, dark, 0.24, 0.62, 18, x, 0.45, z, 0, 0, Math.PI / 2);
+          cyl(track, black, 0.09, 0.68, 8, x, 0.45, z, 0, 0, Math.PI / 2);
+          add(track, new THREE.TorusGeometry(0.27, 0.025, 8, 28), cyan, x + e * 0.32, 0.45, z, 0, Math.PI / 2, 0);
+        }
+        [[2.9, 0.68], [-2.98, 0.68]].forEach(p => cyl(track, dark, 0.28, 0.54, 12, x, p[1], p[0], 0, 0, Math.PI / 2));
+        // palet baklaları: kapalı bir yol boyunca
+        const path = [[-2.45,0.05],[2.2,0.05],[2.9,0.4],[3.18,0.72],[2.9,0.98],[-2.98,0.98],[-3.28,0.7],[-3.0,0.4]];
+        path.forEach((a, i) => {
+          const b = path[(i + 1) % path.length], dz = b[0] - a[0], dy = b[1] - a[1], len = Math.hypot(dz, dy), n = Math.max(1, Math.round(len / 0.19));
+          for (let j = 0; j < n; j++) box(track, dark, 0.66, 0.09, 0.15, x, a[1] + dy * (j + 0.5) / n, a[0] + dz * (j + 0.5) / n, -Math.atan2(dy, dz));
+        });
+        // çamurluk ve yan zırh
+        side(skirtGroup, armor, [[-3.35,0.95],[2.75,0.9],[3.35,1.02],[3.15,1.3],[2.3,1.55],[-3.25,1.6]], 0.72, e * 1.55);
+        for (let i = 0; i < 5; i++) {
+          const z = 1.65 - i * 1.1;
+          side(skirtGroup, plate, [[z-0.5,0.86],[z+0.34,0.86],[z+0.52,1.36],[z-0.5,1.36]], 0.1, e * 1.94);
+          if (i < 4) box(skirtGroup, cyan, 0.03, 0.56, 0.07, e * 2.02, 1.11, z + 0.36, 0.34);
+          box(skirtGroup, dark, 0.5, 0.08, 0.7, e * 1.55, 1.66, z - 0.1);
+          if (i % 2) box(skirtGroup, cyan, 0.04, 0.07, 0.36, e * 1.93, 1.5, z - 0.1);
+        }
+        // ön far blokları
+        side(skirtGroup, plate, [[2.6,0.98],[3.38,1.02],[3.25,1.38],[2.5,1.55]], 0.82, e * 1.55);
+        [-0.19, 0.19].forEach(o => box(skirtGroup, cyan, 0.32, 0.11, 0.08, e * 1.55 + o, 1.2, 3.39));
+        // ön köşeli ışık
+        box(hullGroup, cyan, 0.45, 0.08, 0.06, e * 0.72, 0.96, 3.24);
+        box(hullGroup, cyan, 0.08, 0.2, 0.06, e * 0.97, 1.03, 3.23, 0, 0, -e * 0.5);
+        add(hullGroup, new THREE.TorusGeometry(0.12, 0.035, 8, 16), dark, e * 0.7, 0.68, 3.18);
+        // arka stoplar
+        [-0.17, 0.17].forEach(o => box(skirtGroup, red, 0.3, 0.12, 0.06, e * 1.55 + o, 1.25, -3.42));
+        box(skirtGroup, cyan, 0.68, 0.05, 0.06, e * 1.55, 1.46, -3.38);
+        box(hullGroup, cyan, 0.34, 0.09, 0.06, e * 0.72, 1.08, -3.46);
+        for (let i = 0; i < 4; i++) box(hullGroup, black, 0.6, 0.05, 0.08, e * 0.65, 1.63, -2.3 - i * 0.2);
+      });
+      box(hullGroup, cyan, 1.0, 0.1, 0.06, 0, 1.45, -3.45);
+      box(hullGroup, dark, 1.5, 0.08, 1.1, 0, 1.6, 1.4, 0.05);
+
+      // kule
+      turretGroup.position.set(0, 1.98, -0.8);
+      cyl(turretGroup, black, 1.15, 0.22, 24, 0, -0.29, 0);
+      const out = [[-0.55,1.45],[0.55,1.45],[1.5,0.45],[1.35,-1.35],[0.8,-1.75],[-0.8,-1.75],[-1.35,-1.35],[-1.5,0.45]];
+      top(turretGroup, dark, out, -0.24, 0.22, 1.03, 1.02);
+      top(turretGroup, armor, out, 0, 0.42, 0.7, 0.82);
+      top(turretGroup, plate, [[-0.45,0.8],[0.45,0.8],[0.8,0.1],[0.7,-1.05],[-0.7,-1.05],[-0.8,0.1]], 0.45, 0.08, 0.95, 0.95);
+      cyl(turretGroup, dark, 0.4, 0.14, 24, 0, 0.58, -0.45);
+      cyl(turretGroup, black, 0.26, 0.18, 24, 0, 0.6, -0.45);
+      box(turretGroup, dark, 0.85, 0.34, 0.3, 0, 0.05, -1.82);
+      [-1, 1].forEach(e => {
+        box(turretGroup, cyan, 0.07, 0.08, 0.75, e * 1.2, 0.17, 0.55, 0, -e * 0.72, 0);
+        box(turretGroup, cyan, 0.07, 0.08, 0.34, e * 1.34, 0.12, 0.12, 0.5, 0, 0);
+        box(turretGroup, cyan, 0.06, 0.26, 0.1, e * 1.27, 0.08, -1.3, 0.5);
+        box(turretGroup, black, 0.34, 0.1, 0.34, e * 0.55, 0.52, 0.3);
+      });
+      // anten ve sensör
+      box(turretGroup, dark, 0.3, 0.14, 0.3, 0, 0.62, 0.2);
+      box(turretGroup, armor, 0.48, 0.2, 0.34, 0, 0.8, 0.2);
+      box(turretGroup, cyan, 0.2, 0.1, 0.03, -0.07, 0.8, 0.38);
+      cyl(turretGroup, black, 0.015, 0.8, 6, 0, 1.3, 0.1);
+
+      // yan silah yuvaları
+      const muzzles = [], barrels = [], guns = [];
+      [-1, 1].forEach(e => {
+        box(turretGroup, dark, 0.22, 0.3, 0.3, e * 1.02, 0.48, -0.45);
+        const pod = G(); pod.position.x = e * 1.05; rwsPivot.add(pod);
+        box(pod, armor, 0.46, 0.34, 0.55, 0, 0.2, 0);
+        box(pod, cyan, 0.3, 0.14, 0.03, 0, 0.2, 0.29);
+        box(pod, cyan, 0.03, 0.12, 0.3, e * 0.24, 0.2, 0);
+        const gun = { name: e < 0 ? 'Sağ tüfek' : 'Sol tüfek', node: pod, muzzles: [], cd: 0.15, shots: [0, 0, 0, 0], dmg: 0, target: '-' };
+        [-0.09, 0.09].forEach(ox => [0.12, 0.27].forEach(oy => {
+          cyl(pod, black, 0.055, 0.7, 10, ox, oy, 0.55, Math.PI / 2);
+          const m = new THREE.Object3D(); m.position.set(ox, oy, 0.93); pod.add(m); gun.muzzles.push(m);
+        }));
+        guns.push(gun);
+      });
+      for (let i = 0; i < 4; i++) guns.forEach(g => { muzzles.push(g.muzzles[i]); barrels.push(g.node); });
+      rwsPivot.userData = { muzzles, barrels, guns, nextBarrel: 0 };
+      rwsPivot.position.set(0, 0.45, -0.45);
+      turretGroup.add(rwsPivot);
+
+      // ana top (z=1.425 noktasından ileri)
+      const barrelLen = 2.9;
+      barrelGroup.position.set(0, 0.08, 1.425);
+      const tube = (mat, r, len, z, n) => cyl(barrelGroup, mat, r, len, n || 20, 0, 0, z, Math.PI / 2);
+      tube(dark, 0.34, 0.4, 0.05, 8); tube(armor, 0.2, 2.6, 1.4); tube(plate, 0.27, 0.16, 0.5);
+      tube(dark, 0.29, 0.55, 1.15, 8); tube(plate, 0.23, 0.12, 2.0); tube(armor, 0.33, 0.55, 2.65, 8);
+      [-1, 1].forEach(e => box(barrelGroup, cyan, 0.04, 0.12, 0.32, e * 0.29, 0, 1.15));
+      box(barrelGroup, cyan, 0.3, 0.04, 0.32, 0, 0.28, 1.15);
+      add(barrelGroup, new THREE.TorusGeometry(0.245, 0.025, 8, 24), cyan, 0, 0, 2.2);
+      add(barrelGroup, new THREE.CircleGeometry(0.2, 8), new THREE.MeshBasicMaterial({ color: 0x020305 }), 0, 0, 2.93);
+      add(barrelGroup, new THREE.TorusGeometry(0.23, 0.035, 6, 8), cyan, 0, 0, 2.95, 0, 0, Math.PI / 8);
+      turretGroup.add(barrelGroup);
+
+      const tex = armorTexture();
+      [armor, plate, dark].forEach(m => { m.map = tex; m.bumpMap = tex; m.bumpScale = 0.025; m.roughnessMap = tex; m.roughness = 0.62; m.envMapIntensity = 1.3; });
+      const rubber = std(0x0b0c0e, 0.05, 0.95), steel = std(0x777d88, 0.95, 0.32);
+      const tyre = new THREE.TorusGeometry(0.33, 0.05, 8, 32), bolt = new THREE.CylinderGeometry(0.022, 0.022, 0.05, 6);
+      [-1, 1].forEach(e => {
+        const track = e < 0 ? leftTrackGroup : rightTrackGroup, x = e * 1.52;
+        for (let i = 0; i < 7; i++) {
+          const z = 2.08 - i * 0.74;
+          add(track, tyre, rubber, x + e * 0.27, 0.45, z, 0, Math.PI / 2, 0);
+          for (let k = 0; k < 8; k++) { const a = k * Math.PI / 4; add(track, bolt, steel, x + e * 0.33, 0.45 + Math.sin(a) * 0.16, z + Math.cos(a) * 0.16, 0, 0, Math.PI / 2); }
+        }
+        for (let z = -2.4; z <= 2.2; z += 0.19) box(track, steel, 0.08, 0.1, 0.05, x, 0.12, z);
+        for (let z = -2.9; z <= 2.3; z += 0.26) add(skirtGroup, bolt, steel, e * 2.0, 1.31, z, 0, 0, Math.PI / 2);
+        for (let k = 0; k < 7; k++) box(hullGroup, black, 0.5, 0.2, 0.04, e * 0.7, 1.3 - k * 0.001, -3.43 - k * 0.012);
+        add(hullGroup, new THREE.TubeGeometry(new THREE.CatmullRomCurve3([[0.95, 1.62, -2.0], [1.08, 1.7, -0.9], [0.98, 1.64, 0.3], [0.8, 1.66, 1.2]].map(v => new THREE.Vector3(v[0] * e, v[1], v[2]))), 24, 0.028, 6), steel, 0, 0, 0);
+        box(hullGroup, dark, 0.42, 0.16, 0.5, e * 0.95, 1.7, 1.75);
+        for (let k = 0; k < 4; k++) cyl(turretGroup, black, 0.065, 0.3, 10, e * (1.38 - k * 0.04), 0.2, -0.45 - k * 0.17, -0.5, 0, -e * 0.75);
+        for (let k = 0; k < 5; k++) box(turretGroup, black, 0.05, 0.2, 0.06, e * 1.3, 0.1, -0.55 - k * 0.11, 0, 0, e * 0.6);
+      });
+      for (let k = 0; k < 16; k++) { const a = k * Math.PI / 8; add(turretGroup, bolt, steel, Math.cos(a) * 0.34, 0.66, -0.45 + Math.sin(a) * 0.34); }
+      for (let k = 0; k < 7; k++) { const a = -1.2 + k * 0.4; box(turretGroup, cyan, 0.09, 0.05, 0.03, Math.sin(a) * 0.45, 0.6, -0.45 + Math.cos(a) * 0.45, 0, a, 0); }
+
+      const flagMesh = new THREE.Object3D(); turretGroup.add(flagMesh);
+      root.add(hullGroup, leftTrackGroup, rightTrackGroup, skirtGroup, turretGroup);
+      return {
+        root, hullGroup, turretGroup, barrelGroup, rwsPivot, leftTrackGroup, rightTrackGroup, skirtGroup,
+        flagMesh, barrelLen, cannonRecoil: 0, tankId: 'drexn',
+        setExploded(on) {
+          turretGroup.position.y = on ? 3.2 : 1.98;
+          leftTrackGroup.position.x = on ? -0.9 : 0;
+          rightTrackGroup.position.x = on ? 0.9 : 0;
+          skirtGroup.position.y = on ? 0.7 : 0;
+        }
+      };
+    }
+
+
+    function mk(g,geo,m,x,y,z,rx,ry,rz){const o=new THREE.Mesh(geo,m);o.position.set(x,y,z);o.rotation.set(rx||0,ry||0,rz||0);o.castShadow=o.receiveShadow=true;g.add(o);return o;}
+    const BX=(w,h,d)=>new THREE.BoxGeometry(w,h,d), CY=(r,h,n)=>new THREE.CylinderGeometry(r,r,h,n||24);
+    function prof(pts,w){const sh=new THREE.Shape();pts.forEach((p,i)=>i?sh.lineTo(p[0],p[1]):sh.moveTo(p[0],p[1]));
+      const g=new THREE.ExtrudeGeometry(sh,{depth:w,bevelEnabled:true,bevelSize:.05,bevelThickness:.05,bevelSegments:2});g.translate(0,0,-w/2);g.rotateY(-Math.PI/2);return g;}
+    function buildIndominus(camo,v){
+      const G=()=>new THREE.Group(), root=G(), hullGroup=G(), turretGroup=G(), barrelGroup=G(), leftTrackGroup=G(), rightTrackGroup=G(), skirtGroup=G(), rwsPivot=G();
+      const M=(c,me,ro)=>new THREE.MeshStandardMaterial({color:c,metalness:me,roughness:ro,envMapIntensity:1.4,wireframe:state.wireframe});
+      const pal=camo==='carbon'?{base:0x2b2f3a}:(CAMO_PALETTES[camo]||{base:0x2b2f3a});
+      const body=M(pal.base,.75,.38), dark=M(0x1c1f27,.8,.45), black=M(0x0a0b0e,.4,.8), steel=M(0x6b7280,.95,.28);
+      const cyan=applyLedStyle(new THREE.MeshStandardMaterial({color:0x22e5ff,emissive:0x00d9ff,emissiveIntensity:2}),0x00e5ff,false,0);
+      const red=new THREE.MeshStandardMaterial({color:0xff2233,emissive:0xff1122,emissiveIntensity:2});
+      const H=hullGroup,T=turretGroup,B=barrelGroup;
+      const vio=new THREE.MeshStandardMaterial({color:0xa855f7,emissive:0x9333ea,emissiveIntensity:2});
+      if(v){body.color.set(camo==='carbon'?0x1f2029:pal.base);
+        [-1,1].forEach(e=>{mk(H,BX(.13,.04,1.5),vio,e*.55,1.52,2,.39);mk(H,BX(.4,.08,.06),vio,e*1.6,1.34,3.2);
+          [[-2.2,1.93],[1.5,1.7]].forEach(([z,y])=>{mk(H,BX(.6,.12,.8),dark,e*1.6,y,z);mk(H,BX(.08,.05,.7),vio,e*1.93,y+.05,z);});
+          mk(skirtGroup,BX(.05,.07,1.1),vio,e*2.03,1.55,1.4);mk(T,BX(.06,.2,.8),vio,e*1.08,.45,-.2);mk(T,BX(.1,.04,.9),vio,e*.6,.87,.1,0,e*.4);});
+        mk(H,BX(.8,.32,.1),vio,0,1.08,3.1);mk(H,BX(.4,.75,.1),vio,0,1.2,-3.05);
+        mk(T,new THREE.SphereGeometry(.15,16,12),vio,0,1,-.4);[-.4,.4].forEach(x=>mk(T,CY(.012,.8,6),steel,x,1.25,-1.5));
+        mk(T,new THREE.TorusGeometry(.3,.06,8,6),vio,0,.4,2);}
+      mk(H,prof([[-2.9,.6],[2.6,.6],[3.15,1.05],[1.6,1.7],[-2.9,1.7]],2.3),body,0,0,0);
+      [-1,1].forEach(e=>{
+        const tr=e<0?leftTrackGroup:rightTrackGroup, x=e*1.6;
+        for(let i=0;i<7;i++){const z=2.05-i*.69;
+          mk(tr,CY(.34,.5),black,x,.45,z,0,0,Math.PI/2);mk(tr,CY(.25,.54),dark,x,.45,z,0,0,Math.PI/2);
+          mk(tr,new THREE.TorusGeometry(.2,.028,8,28),cyan,x+e*.29,.45,z,0,Math.PI/2);mk(tr,CY(.08,.62,8),steel,x,.45,z,0,0,Math.PI/2);}
+        [-2.75,2.7].forEach(z=>mk(tr,CY(.3,.55,12),dark,x,.62,z,0,0,Math.PI/2));
+        const path=new THREE.CatmullRomCurve3([[.07,-2.4],[.07,2.3],[.35,2.9],[.85,3.05],[.98,2.5],[.95,-2.6],[.8,-3.05],[.35,-3]].map(p=>new THREE.Vector3(x,p[0],p[1])),true,'catmullrom',.2);
+        for(let i=0;i<84;i++){const p=path.getPointAt(i/84),t=path.getTangentAt(i/84),a=-Math.atan2(t.y,t.z);
+          const l=mk(tr,BX(.7,.08,.13),black,p.x,p.y,p.z,a);mk(l,BX(.18,.13,.06),dark,0,0,0);}
+        mk(skirtGroup,prof([[-3.1,1.05],[2.7,1.05],[3.2,1.2],[2.2,1.62],[-1.2,1.68],[-1.5,1.9],[-3.1,1.9]],.72),body,x,0,0);
+        [[-2.3,.9],[-.6,1.2],[.9,.8]].forEach(([z,w])=>{mk(skirtGroup,BX(.08,.36,w),dark,e*2.01,1.34,z);for(let k=0;k<4;k++)mk(skirtGroup,CY(.028,.04,8),steel,e*2.06,1.47,z-w/2+.08+k*(w-.16)/3,0,0,Math.PI/2);});
+        mk(skirtGroup,BX(.04,.1,.85),cyan,e*2.07,1.3,-.6);
+        mk(H,BX(.5,.13,.08),cyan,x,1.18,3.19);mk(H,BX(.1,.5,.08),cyan,e*.82,1.02,3.08);
+        mk(H,BX(.55,.11,.08),red,x,1.5,-3.17);mk(H,BX(.09,.48,.06),cyan,e*.85,1.15,-2.97);
+        mk(H,BX(.5,.14,.7),dark,x,1.99,-2.3);
+        for(let k=0;k<6;k++)mk(H,BX(.62,.04,.07),black,e*.55,1.76,-1.5-k*.17);
+        mk(H,new THREE.TorusGeometry(.1,.03,8,16),steel,e*.6,.8,2.95);
+        /* füze podu */
+        mk(T,CY(.13,.5),steel,e*1.25,.38,-.35,0,0,Math.PI/2);
+        mk(T,BX(.72,.66,1.1),dark,e*1.77,.42,-.35);mk(T,BX(.78,.1,.9),body,e*1.77,.79,-.4);
+        [[0,0],[-.21,.19],[0,.19],[.21,.19],[-.21,-.19],[0,-.19],[.21,-.19],[-.21,0],[.21,0]].forEach(([dx,dy])=>{
+          mk(T,CY(.085,.08,16),steel,e*1.77+dx,.42+dy,.21,Math.PI/2);mk(T,CY(.06,.1,16),black,e*1.77+dx,.42+dy,.22,Math.PI/2);});
+        if(v){const gold=M(0xd4af37,.9,.25),white=M(0xe5e7eb,.5,.35);
+          mk(T,BX(.6,.55,.9),dark,e*1.6,.7,-.3);mk(T,BX(.95,.08,1.5),dark,e*1.95,.86,-.25);mk(T,BX(.95,.08,1.5),dark,e*1.95,1.56,-.25);mk(T,BX(.07,.78,1.5),body,e*2.42,1.21,-.25);mk(T,BX(.97,.04,.08),gold,e*1.95,1.61,.46);
+          for(let r=0;r<2;r++)for(let c=0;c<3;c++){const x=e*(1.67+c*.28),y=1.05+r*.32;
+            mk(T,CY(.125,1.3,12),black,x,y,-.3,Math.PI/2);mk(T,CY(.085,1.25,12),white,x,y,-.14,Math.PI/2);mk(T,new THREE.ConeGeometry(.085,.3,12),red,x,y,.63,Math.PI/2);mk(T,new THREE.TorusGeometry(.125,.018,8,16),gold,x,y,.35);}}
+        const mz=new THREE.Object3D();mz.position.set(e*1.95,1.2,.85);T.add(mz);(rwsPivot.userData.muzzles=rwsPivot.userData.muzzles||[]).push(mz);
+        /* yakın tehdit sensörleri */
+        [.9,-1.4].forEach(z=>{mk(T,BX(.22,.16,.22),dark,e*.82,.86,z);mk(T,BX(.16,.06,.04),cyan,e*.82,.88,z+.12);});
+        mk(T,BX(.05,.14,.65),cyan,e*1.08,.42,.55,-.45);
+      });
+      for(let k=0;k<7;k++)mk(H,BX(1,.045,.06),steel,0,.85+k*.11,-3);
+      mk(H,BX(.9,.34,.12),dark,0,1.05,3.02);mk(H,BX(.7,.07,.08),cyan,0,.74,2.9);
+      mk(H,CY(1.05,.16,32),steel,0,1.76,-.2);
+      mk(T,prof([[-1.9,0],[1,0],[1.45,.3],[.7,.8],[-1.3,.8],[-1.9,.5]],2),body,0,0,0);
+      mk(T,CY(.46,.14,8),dark,0,.9,-.4);mk(T,new THREE.TorusGeometry(.27,.045,10,32),cyan,0,.99,-.4,Math.PI/2);
+      mk(T,BX(.5,.2,.35),dark,.55,.92,.3);mk(T,BX(.3,.09,.04),cyan,.55,.94,.49);
+      mk(T,CY(.015,.9,6),steel,-.6,1.3,-1.2);mk(T,BX(.6,.1,.04),red,0,.5,-1.97);
+      /* enerji topu */
+      B.position.y=.4;
+      mk(B,BX(.75,.55,.8),dark,0,0,1.55);mk(B,CY(.23,2.4,8),body,0,0,2.9,Math.PI/2);
+      [2.35,2.65,2.95].forEach(z=>mk(B,new THREE.TorusGeometry(.26,.035,8,8),steel,0,0,z));
+      mk(B,BX(.48,.48,.55),dark,0,0,4.25);mk(B,new THREE.TorusGeometry(.19,.05,10,8),cyan,0,0,4.54);
+      mk(B,CY(.12,.04),black,0,0,4.53,Math.PI/2);mk(B,BX(.16,.04,.7),cyan,0,.25,3.4);
+      /* namlu kökü: tarete gömülü kalkan + kesintisiz gövde */
+mk(T,BX(.95,.6,.75),dark,0,.4,1.35);mk(B,CY(.3,2.6,12),dark,0,0,1.8,Math.PI/2);
+if(v){[2.4,3.5].forEach(z=>mk(B,new THREE.TorusGeometry(.3,.05,8,24),cyan,0,0,z));
+mk(B,BX(.62,.56,.7),dark,0,0,4.3);mk(B,new THREE.CircleGeometry(.17,6),vio,0,0,4.66);
+[-1,1].forEach(e=>{mk(B,BX(.04,.12,.5),vio,e*.33,0,4.3);mk(T,new THREE.CylinderGeometry(.34,.34,.08,6),dark,e*1.12,.45,.55,0,0,Math.PI/2);
+mk(T,new THREE.TorusGeometry(.22,.045,6,6),cyan,e*1.18,.45,.55,0,Math.PI/2);
+[2,-2].forEach(z=>{mk(H,CY(.42,.06,8),dark,e*1.6,2.02,z);mk(H,new THREE.TorusGeometry(.3,.03,6,8),vio,e*1.6,2.07,z,Math.PI/2);});});
+[-.22,0,.22].forEach(y=>mk(H,BX(.7,.07,.06),vio,0,1.08+y,3.2));
+[-.3,.3].forEach(x=>mk(H,BX(.07,.85,.08),cyan,x,1.2,-3.12));}
+turretGroup.position.y=1.85;turretGroup.add(barrelGroup,rwsPivot);
+      rwsPivot.userData={muzzles:rwsPivot.userData.muzzles,barrels:[],nextBarrel:0};
+      const flagMesh=new THREE.Object3D();turretGroup.add(flagMesh);
+      root.add(hullGroup,leftTrackGroup,rightTrackGroup,skirtGroup,turretGroup);
+      return {root,hullGroup,turretGroup,barrelGroup,rwsPivot,leftTrackGroup,rightTrackGroup,skirtGroup,flagMesh,barrelLen:4.55,cannonRecoil:0,baseZ:0,tankId:v?'drex13':'indom',drones:v?makeDrones(root):null,
+        setExploded(on){turretGroup.position.y=on?3.1:1.85;leftTrackGroup.position.x=on?-.9:0;rightTrackGroup.position.x=on?.9:0;skirtGroup.position.y=on?.7:0;}};
+    }
+    let grain=null;
+    function noiseTex(rep){const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#ddd';x.fillRect(0,0,256,256);
+      for(let i=0;i<5000;i++){const g=150+Math.random()*105|0;x.fillStyle='rgb('+g+','+g+','+g+')';x.fillRect(Math.random()*256,Math.random()*256,1+Math.random()*3,1+Math.random()*3);}
+      const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep,rep);return t;}
+    // ===== v9: gerçekçilik ve bellek =====
+    let grime=null;const CHAM={};
+    function kill(o){o.traverse(c=>{if(c.geometry&&!c.isSprite)c.geometry.dispose();[].concat(c.material||[]).forEach(m=>{if(m.map)m.map.dispose();m.dispose();});});}
+    function grimeTex(){if(grime)return grime;const c=document.createElement('canvas');c.width=c.height=256;const x=c.getContext('2d');x.fillStyle='#f2f2f2';x.fillRect(0,0,256,256);
+      for(let i=0;i<90;i++){x.fillStyle=['rgba(60,60,50,.16)','rgba(120,100,70,.14)','rgba(255,255,255,.25)'][i%3];x.beginPath();x.ellipse(Math.random()*256,Math.random()*256,8+Math.random()*28,5+Math.random()*16,Math.random()*3,0,7);x.fill();}
+      for(let i=0;i<500;i++){x.fillStyle='rgba(30,25,20,.25)';x.fillRect(Math.random()*256,Math.random()*256,1,1+Math.random()*5);}
+      grime=new THREE.CanvasTexture(c);grime.wrapS=grime.wrapT=THREE.RepeatWrapping;grime.repeat.set(.45,.45);return grime;}
+    function chamfer(w,h,d){const key=[w,h,d].join();if(CHAM[key])return CHAM[key];const b=Math.min(w,h,d)*.18,s=new THREE.Shape();
+      s.moveTo(-w/2,-h/2);s.lineTo(w/2,-h/2);s.lineTo(w/2,h/2);s.lineTo(-w/2,h/2);
+      const g=new THREE.ExtrudeGeometry(s,{depth:d-2*b,bevelEnabled:true,bevelSize:b,bevelOffset:-b,bevelThickness:b,bevelSegments:1});g.translate(0,0,-(d-2*b)/2);return CHAM[key]=g;}
+    function realism(rig){
+      rig.root.traverse(o=>{const g=o.geometry,m=o.material;if(!o.isMesh||!g||!m||!m.isMeshStandardMaterial)return;
+        const p=g.parameters;if(g.type==='BoxGeometry'&&p&&Math.min(p.width,p.height,p.depth)>.2)o.geometry=chamfer(p.width,p.height,p.depth);
+        if(!m.map&&!m.emissive.getHex()){m.map=grimeTex();m.needsUpdate=true;}});
+      if(rig.hullGroup&&rig.tankId!=='firtina'){const cable=new THREE.MeshStandardMaterial({color:0x2b2b2b,metalness:.8,roughness:.5});
+        [-1,1].forEach(e=>{const pts=[[1.3,1.55,2.4],[1.45,1.62,1],[1.35,1.56,-.6],[1.4,1.6,-2.2]].map(q=>new THREE.Vector3(e*q[0],q[1],q[2]));
+          rig.hullGroup.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),24,.035,6),cable));});
+        if(rig.tankId==='t90m'){const era=new THREE.MeshStandardMaterial({color:0x8d938c,metalness:.4,roughness:.7});
+          for(let i=0;i<6;i++)for(let j=0;j<2;j++){const b=new THREE.Mesh(chamfer(.34,.14,.3),era);b.position.set(-1+i*.4,1.47+j*.02,2.1+j*.36);rig.hullGroup.add(b);}}}
+      const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),gr=x.createRadialGradient(64,64,8,64,64,64);gr.addColorStop(0,'rgba(0,0,0,.65)');gr.addColorStop(1,'rgba(0,0,0,0)');x.fillStyle=gr;x.fillRect(0,0,128,128);
+      const sh=new THREE.Mesh(new THREE.PlaneGeometry(6.4,9),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false}));sh.rotation.x=-Math.PI/2;sh.position.y=.03;rig.root.add(sh);
+    }
+    function sizeOf(rig){const v=new THREE.Vector3();new THREE.Box3().setFromObject(rig.hullGroup).getSize(v);return Math.min(40,Math.max(5,+v.x||0,+v.z||0));}
+
+    function buildTankRig(tankId, camoOverride) {
+      const rig=buildTankBase(tankId,camoOverride);rig.baseZ=rig.baseZ??rig.barrelGroup.position.z;grain=grain||noiseTex(2);
+      rig.root.traverse(o=>{const m=o.material;if(m&&m.isMeshStandardMaterial){o.castShadow=o.receiveShadow=true;if(!m.emissive.getHex()&&!m.map){m.roughnessMap=m.bumpMap=grain;m.bumpScale=.025;m.needsUpdate=true;}}});
+      const iron=new THREE.MeshStandardMaterial({color:0x3a3d42,metalness:.85,roughness:.45,wireframe:state.wireframe}),lamp=new THREE.MeshBasicMaterial({color:0xfff4cc});
+      [-1,1].forEach(e=>{mk(rig.hullGroup,new THREE.CylinderGeometry(.14,.17,.9,10),iron,e*.7,1.45,-3.15,Math.PI/2);mk(rig.hullGroup,new THREE.SphereGeometry(.1,10,8),lamp,e*1.05,1.45,2.85);
+        mk(rig.hullGroup,new THREE.TorusGeometry(.14,.035,8,14),iron,e*.55,.95,3.15);mk(rig.turretGroup,new THREE.CylinderGeometry(.008,.022,1.8,5),iron,e*.75,1.6,-1.35,0,0,-e*.08);
+        for(let i=0;i<9;i++)mk(rig.hullGroup,new THREE.SphereGeometry(.035,6,5),iron,e*1.12,1.73,-2.4+i*.55);});
+      realism(rig);return rig;}
+    function buildTankBase(tankId, camoOverride) {
+      if (tankId === 'altay' || tankId === 'tx1') return buildPhotoTank(tankId);
+      if (tankId === 'indom') return buildIndominus(camoOverride || TANK_CAMOS.indom);
+      if (tankId === 'firtina') return buildFirtina(camoOverride || TANK_CAMOS.firtina);
+  if (tankId === 'drex13') return buildIndominus(camoOverride || TANK_CAMOS.drex13, true);
+      if (tankId === 'drexn') return buildDrexRef(camoOverride || TANK_CAMOS.drexn || 'carbon');
+      const def = TANK_DEFS.find(t => t.id === tankId) || TANK_DEFS[0];
+      const camoKey = camoOverride || TANK_CAMOS[tankId] || 'carbon';
+      const pal = CAMO_PALETTES[camoKey] || CAMO_PALETTES.carbon;
+
+      const root = new THREE.Group();
+      const hullGroup = new THREE.Group();
+      const turretGroup = new THREE.Group();
+      const barrelGroup = new THREE.Group();
+      const leftTrackGroup = new THREE.Group();
+      const rightTrackGroup = new THREE.Group();
+      const skirtGroup = new THREE.Group();
+
+      const rough = Math.min(0.95, Math.max(0.08, pal.rough + state.dust * 0.45 - state.metalness * 0.18));
+      const metal = Math.min(1.0, Math.max(0.1, state.metalness * 0.95));
+
+      const bodyMat = new THREE.MeshStandardMaterial({
+        color: pal.base, metalness: metal, roughness: rough, envMapIntensity: 1.45, wireframe: state.wireframe
+      });
+      const accentMat = new THREE.MeshStandardMaterial({
+        color: pal.accent, metalness: metal * 0.9, roughness: rough + 0.05, envMapIntensity: 1.25, wireframe: state.wireframe
+      });
+      const darkMat = new THREE.MeshStandardMaterial({
+        color: 0x181c22, metalness: 0.78, roughness: 0.42, wireframe: state.wireframe
+      });
+      const barrelMat = new THREE.MeshStandardMaterial({
+        color: 0x1d222a, metalness: 0.92, roughness: 0.24, envMapIntensity: 1.6, wireframe: state.wireframe
+      });
+
+      const ledCyanMat   = applyLedStyle(new THREE.MeshStandardMaterial({ color: 0x00e5ff, emissive: 0x00e5ff, emissiveIntensity: 3.6 }), 0x00e5ff, false, 0.0);
+      const ledRedMat    = applyLedStyle(new THREE.MeshStandardMaterial({ color: 0xff1133, emissive: 0xff1133, emissiveIntensity: 3.6 }), 0xff1133, false, 0.0);
+      const ledBlueMat   = applyLedStyle(new THREE.MeshStandardMaterial({ color: 0x00b7ff, emissive: 0x00b7ff, emissiveIntensity: 3.6 }), 0x00b7ff, false, 0.5);
+      const strobeRedMat = applyLedStyle(new THREE.MeshStandardMaterial({ color: 0xff1133, emissive: 0xff1133, emissiveIntensity: 7.2 }), 0xff1133, true,  0.0);
+      const strobeBluMat = applyLedStyle(new THREE.MeshStandardMaterial({ color: 0x00b7ff, emissive: 0x00b7ff, emissiveIntensity: 7.2 }), 0x00b7ff, true,  0.5);
+
+      const hullLen = tankId === 't90m' ? 5.6 : 6.2;
+      const hullW = 3.1;
+      const hull = new THREE.Mesh(new THREE.BoxGeometry(hullW, 0.92, hullLen), bodyMat);
+      hull.position.set(0, 0.95, 0); hull.castShadow = true; hull.receiveShadow = true;
+      hullGroup.add(hull);
+
+      const glacis = new THREE.Mesh(new THREE.BoxGeometry(hullW - 0.1, 0.52, 1.35), accentMat);
+      glacis.rotation.x = 0.42; glacis.position.set(0, 1.05, hullLen * 0.44);
+      hullGroup.add(glacis);
+
+      const wheelCount = tankId === 't90m' ? 6 : 7;
+      [-1.72, 1.72].forEach((sx, sIdx) => {
+        const tg = sIdx === 0 ? leftTrackGroup : rightTrackGroup;
+        const trackBox = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.78, hullLen - 0.2), darkMat);
+        trackBox.position.set(sx, 0.48, 0); trackBox.castShadow = true; tg.add(trackBox);
+        for (let i = 0; i < wheelCount; i++) {
+          const z = -hullLen * 0.40 + (i / (wheelCount - 1)) * (hullLen * 0.80);
+          const wheel = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.36, 0.66, 16), darkMat);
+          wheel.rotation.z = Math.PI / 2; wheel.position.set(sx, 0.44, z); tg.add(wheel);
+          if (tankId === 'drex07' || tankId === 'drexM1') {
+            const hubRing = new THREE.Mesh(new THREE.TorusGeometry(0.20, 0.025, 8, 16), tankId === 'drex07' ? ledCyanMat : ledRedMat);
+            hubRing.rotation.y = Math.PI / 2;
+            hubRing.position.set(sx + (sIdx === 0 ? -0.34 : 0.34), 0.44, z); tg.add(hubRing);
+          }
+        }
+        const skirtMat = (tankId === 'drexM1')
+          ? new THREE.MeshStandardMaterial({ map: makeDrexM1SkirtTexture(), metalness: 0.75, roughness: 0.32 })
+          : accentMat;
+        const skirt = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.68, hullLen - 0.6), skirtMat);
+        skirt.position.set(sx + (sIdx === 0 ? -0.34 : 0.34), 0.96, 0); skirtGroup.add(skirt);
+      });
+
+      if (tankId === 'drex07') {
+        [-1.98, 1.98].forEach(lx => {
+          const strip = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, hullLen * 0.76), ledCyanMat);
+          strip.position.set(lx, 1.12, 0.1); hullGroup.add(strip);
+        });
+        [-1.1, 1.1].forEach(fx => {
+          const hl = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.14, 0.08), ledCyanMat);
+          hl.position.set(fx, 1.06, hullLen * 0.5 + 0.05); hullGroup.add(hl);
+        });
+      } else if (tankId === 'drexM1') {
+        [-1.08, 1.08].forEach(fx => {
+          const hl = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.18, 0.10), ledBlueMat);
+          hl.position.set(fx, 1.08, hullLen * 0.5 + 0.05); hullGroup.add(hl);
+        });
+        [-1.98, 1.98].forEach(lx => {
+          const strip = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.08, hullLen * 0.72), ledRedMat);
+          strip.position.set(lx, 1.24, 0); hullGroup.add(strip);
+        });
+        [-0.85, 0, 0.85].forEach(ex => {
+          const fan = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.08, 16), darkMat);
+          fan.rotation.x = Math.PI / 2; fan.position.set(ex, 0.98, -hullLen * 0.5 - 0.04); hullGroup.add(fan);
+          const fanRing = new THREE.Mesh(new THREE.TorusGeometry(0.22, 0.02, 8, 16), ledRedMat);
+          fanRing.position.set(ex, 0.98, -hullLen * 0.5 - 0.09); hullGroup.add(fanRing);
+        });
+      } else if (tankId === 't90m') {
+        [-0.85, 0.85].forEach(vx => {
+          const drum = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.32, 1.05, 16), accentMat);
+          drum.rotation.z = Math.PI / 2; drum.position.set(vx, 1.25, -hullLen * 0.5 - 0.38); hullGroup.add(drum);
+        });
+      }
+
+      turretGroup.position.set(0, 1.66, -0.15);
+      const tWidth = tankId === 't90m' ? 2.25 : 2.55;
+      const tLen = tankId === 'leo2a7' ? 3.2 : 2.85;
+      const hw = tWidth / 2, hl = tLen / 2, sh = new THREE.Shape();
+      [[-hw*0.45,hl],[hw*0.45,hl],[hw,hl*0.35],[hw*0.9,-hl],[-hw*0.9,-hl],[-hw,hl*0.35]].forEach((p,i)=> i ? sh.lineTo(p[0],-p[1]) : sh.moveTo(p[0],-p[1]));
+      const tGeo = new THREE.ExtrudeGeometry(sh, { depth: 0.66, bevelEnabled: true, bevelSize: 0.07, bevelThickness: 0.07, bevelSegments: 2 });
+      tGeo.rotateX(-Math.PI / 2); tGeo.translate(0, -0.33, 0);
+      const tMesh = new THREE.Mesh(tGeo, bodyMat);
+      tMesh.castShadow = true; tMesh.receiveShadow = true; turretGroup.add(tMesh);
+
+      if (tankId === 'leo2a7') {
+        [-0.78, 0.78].forEach(wx => {
+          const wedge = new THREE.Mesh(new THREE.BoxGeometry(1.1, 0.62, 0.9), accentMat);
+          wedge.rotation.y = wx > 0 ? -0.45 : 0.45; wedge.position.set(wx, -0.02, tLen * 0.52); turretGroup.add(wedge);
+        });
+        const peri = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 0.38, 12), darkMat);
+        peri.position.set(0.65, 0.52, 0.4); turretGroup.add(peri);
+      } else if (tankId === 'abrams') {
+        const citv = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.22, 0.36, 12), darkMat);
+        citv.position.set(-0.72, 0.52, 0.5); turretGroup.add(citv);
+        const rack = new THREE.Mesh(new THREE.BoxGeometry(2.3, 0.34, 0.75), darkMat);
+        rack.position.set(0, 0.15, -tLen * 0.5 - 0.38); turretGroup.add(rack);
+      } else if (tankId === 'altay') {
+        [-1.32, 1.32].forEach(ax => {
+          const pod = new THREE.Mesh(new THREE.BoxGeometry(0.26, 0.30, 0.44), darkMat);
+          pod.position.set(ax, 0.12, 0.65); turretGroup.add(pod);
+        });
+        const volkan = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.36, 0.52), darkMat);
+        volkan.position.set(0.62, 0.50, 0.58); turretGroup.add(volkan);
+      } else if (tankId === 't90m') {
+        [-0.75, 0.75].forEach(sx => {
+          const pod = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.28, 12), darkMat);
+          pod.rotation.x = Math.PI / 2; pod.position.set(sx, 0.08, tLen * 0.5 + 0.05); turretGroup.add(pod);
+        });
+      } else if (tankId === 'drex07') {
+        [-1.30, 1.30].forEach(cx => {
+          const l = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.14, 1.35), ledCyanMat);
+          l.position.set(cx, 0.04, 0.15); turretGroup.add(l);
+        });
+      } else if (tankId === 'drexM1') {
+        [-1.30, 1.30].forEach(cx => {
+          const l = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.12, 1.35), ledRedMat);
+          l.position.set(cx, 0.04, 0.1); turretGroup.add(l);
+        });
+        const sBar = new THREE.Group(); sBar.position.set(0, 0.48, -0.58);
+        const sRed = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.12, 0.22), strobeRedMat); sRed.position.set(-0.34, 0, 0);
+        const sBlu = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.12, 0.22), strobeBluMat); sBlu.position.set(0.34, 0, 0);
+        sBar.add(sRed, sBlu); turretGroup.add(sBar);
+      }
+
+      barrelGroup.position.set(0, 0.08, tLen * 0.5);
+      barrelGroup.add(new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.48, 0.55), accentMat));
+      const bLen = def.barrelLen;
+      const sleeve = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.145, bLen * 0.34, 16), barrelMat);
+      sleeve.rotation.x = Math.PI / 2; sleeve.position.z = bLen * 0.17; barrelGroup.add(sleeve);
+      const evac = new THREE.Mesh(new THREE.CylinderGeometry(0.17, 0.17, 0.72, 16), barrelMat);
+      evac.rotation.x = Math.PI / 2; evac.position.z = bLen * 0.48; barrelGroup.add(evac);
+      const mainTube = new THREE.Mesh(new THREE.CylinderGeometry(0.095, 0.115, bLen * 0.72, 16), barrelMat);
+      mainTube.rotation.x = Math.PI / 2; mainTube.position.z = bLen * 0.64; barrelGroup.add(mainTube);
+      const bore = new THREE.Mesh(new THREE.CircleGeometry(0.072, 16), new THREE.MeshBasicMaterial({ color: 0x050507 }));
+      bore.position.z = bLen + 0.02; barrelGroup.add(bore);
+
+      if (tankId === 'drex07' || tankId === 'drexM1') {
+        const ringMat = tankId === 'drex07' ? ledCyanMat : ledRedMat;
+        [0.32, 0.56, 0.78, 0.96].forEach(frac => {
+          const r = new THREE.Mesh(new THREE.TorusGeometry(0.125, 0.022, 10, 20), ringMat);
+          r.position.z = bLen * frac; barrelGroup.add(r);
+        });
+      }
+      turretGroup.add(barrelGroup);
+
+      const rwsPivot = buildRWS(tankId, tankId === 'drexM1' ? 0xff1133 : 0x00e5ff);
+      rwsPivot.position.set(0.32, 0.48, -0.02);
+      turretGroup.add(rwsPivot);
+
+      // Anten direği ve gerçek ülke/askeri bayrağı (THREE.DoubleSide)
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.018, 0.022, 1.95, 8), darkMat);
+      pole.position.set(-0.98, 1.28, -1.02); turretGroup.add(pole);
+      const flagGeo = new THREE.PlaneGeometry(1.12, 0.68, 10, 2);
+      const flagMat = new THREE.MeshStandardMaterial({
+        map: makeRealFlagTexture(def.flagId), side: THREE.DoubleSide, roughness: 0.52, metalness: 0.08
+      });
+      const flagMesh = new THREE.Mesh(flagGeo, flagMat);
+      flagMesh.position.set(-0.42, 1.92, -1.02); turretGroup.add(flagMesh);
+
+      const add = (g, geo, mat, x, y, z, rx, ry, rz) => {
+        const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx || 0, ry || 0, rz || 0); m.castShadow = true; g.add(m); return m;
+      };
+      const box = (w, h, d) => new THREE.BoxGeometry(w, h, d);
+      const cyl = (r, h, n) => new THREE.CylinderGeometry(r, r, h, n || 14);
+      const linkGeo = box(0.68, 0.08, 0.2), hubGeo = cyl(0.13, 0.72, 8), endGeo = cyl(0.31, 0.62, 12);
+      [[-1.72, leftTrackGroup], [1.72, rightTrackGroup]].forEach(([sx, g]) => {
+        for (let z = -hullLen / 2 + 0.25; z < hullLen / 2 - 0.1; z += 0.34) {
+          add(g, linkGeo, barrelMat, sx, 0.90, z); add(g, linkGeo, barrelMat, sx, 0.05, z);
+        }
+        for (let i = 0; i < wheelCount; i++) add(g, hubGeo, accentMat, sx, 0.44, -hullLen * 0.4 + i / (wheelCount - 1) * hullLen * 0.8, 0, 0, Math.PI / 2);
+        [-1, 1].forEach(e => add(g, endGeo, barrelMat, sx, 0.52, e * (hullLen / 2 - 0.08), 0, 0, Math.PI / 2));
+        add(hullGroup, box(0.8, 0.07, hullLen + 0.1), bodyMat, sx, 1.34, 0);
+        add(hullGroup, box(0.56, 0.2, 1.1), accentMat, sx, 1.47, -hullLen * 0.28);
+        add(hullGroup, cyl(0.1, 0.7), darkMat, sx * 0.62, 1.2, -hullLen / 2 - 0.2, Math.PI / 2);
+      });
+      add(hullGroup, cyl(0.36, 0.08), darkMat, 0, 1.44, hullLen * 0.3);
+      for (let i = 0; i < 6; i++) add(hullGroup, box(1.5, 0.05, 0.09), darkMat, 0, 1.43, -hullLen * 0.3 - i * 0.18);
+      [-0.55, 0.6].forEach(x => { add(turretGroup, cyl(0.3, 0.1), accentMat, x, 0.45, -0.45); add(turretGroup, box(0.2, 0.1, 0.1), darkMat, x, 0.53, -0.15); });
+      [-1, 1].forEach(e => {
+        for (let i = 0; i < 4; i++) add(turretGroup, cyl(0.065, 0.3, 8), darkMat, e * (tWidth / 2 + 0.05), 0.2, -0.3 - i * 0.17, -0.5, 0, -e * 0.7);
+        if (tankId === 't90m' || tankId === 'altay') for (let i = 0; i < 4; i++)
+          add(turretGroup, box(0.3, 0.26, 0.14), accentMat, e * (0.62 + i * 0.16), 0, tLen / 2 - 0.02 - i * 0.24, 0, e * 0.8);
+      });
+      add(barrelGroup, cyl(0.135, 0.26), darkMat, 0, 0, def.barrelLen - 0.14, Math.PI / 2);
+
+      const rub=new THREE.MeshStandardMaterial({color:0x0c0d0f,roughness:.9});
+      [[-1.72,leftTrackGroup,-1],[1.72,rightTrackGroup,1]].forEach(([sx,g,e])=>{
+        for(let i=0;i<wheelCount;i++){const z=-hullLen*.4+i/(wheelCount-1)*hullLen*.8;
+          mk(g,new THREE.TorusGeometry(.27,.075,10,24),rub,sx+e*.32,.44,z,0,Math.PI/2);mk(g,CY(.15,.1,12),accentMat,sx+e*.34,.44,z,0,0,Math.PI/2);mk(g,CY(.06,.16,8),barrelMat,sx+e*.36,.44,z,0,0,Math.PI/2);}
+        mk(hullGroup,BX(.2,.14,.1),new THREE.MeshStandardMaterial({color:0xfff7d6,emissive:0xfde68a,emissiveIntensity:1.2}),sx*.75,1.25,hullLen/2+.05);
+        mk(hullGroup,new THREE.TorusGeometry(.09,.028,8,14),barrelMat,sx*.45,1,hullLen/2+.12);
+        for(let k=0;k<3;k++)mk(turretGroup,BX(.14,.1,.18),darkMat,e*.6,.5,.35-k*.3);
+      });
+      root.add(hullGroup, leftTrackGroup, rightTrackGroup, skirtGroup, turretGroup);
+      return {
+        root, hullGroup, turretGroup, barrelGroup, rwsPivot, leftTrackGroup, rightTrackGroup, skirtGroup,
+        flagMesh, barrelLen: bLen, cannonRecoil: 0, tankId,
+        setExploded(on) {
+          turretGroup.position.y = on ? 2.85 : 1.66;
+          leftTrackGroup.position.x = on ? -0.9 : 0;
+          rightTrackGroup.position.x = on ? 0.9 : 0;
+          skirtGroup.position.y = on ? 0.6 : 0;
+        }
+      };
+    }
+
+    // ==================== GARAJ / ATÖLYE SAHNESİ ====================
+    const studioScene = new THREE.Scene();
+    studioScene.background = new THREE.Color(0x0b1220);
+    if (studioEnv) studioScene.environment = studioEnv;
+    const studioCam = new THREE.PerspectiveCamera(42, 16 / 9, 0.1, 150);
+    studioCam.position.set(6.5, 4.1, 7.6);
+
+    studioScene.add(new THREE.AmbientLight(0xdbeafe, 0.78));
+    const keyLight = new THREE.DirectionalLight(0xffffff, 1.9);
+    keyLight.position.set(8, 14, 9); keyLight.castShadow = true; studioScene.add(keyLight);
+    const rimLight = new THREE.DirectionalLight(0x38bdf8, 1.25);
+    rimLight.position.set(-9, 6, -8); studioScene.add(rimLight);
+
+    const floorMesh = new THREE.Mesh(
+      new THREE.CylinderGeometry(7.2, 7.5, 0.25, 48),
+      new THREE.MeshStandardMaterial({ color: 0x162032, metalness: 0.72, roughness: 0.28 })
+    );
+    floorMesh.position.y = -0.14; floorMesh.receiveShadow = true; studioScene.add(floorMesh);
+
+    const pedRing = new THREE.Mesh(
+      new THREE.TorusGeometry(4.6, 0.06, 12, 64),
+      applyLedStyle(new THREE.MeshStandardMaterial({ color: 0x06b6d4, emissive: 0x06b6d4, emissiveIntensity: 2.2 }), 0x06b6d4, false, 0)
+    );
+    pedRing.rotation.x = Math.PI / 2; pedRing.position.y = 0.02; studioScene.add(pedRing);
+
+    let showcaseRig = null;
+    // ===== Kameralar, palet izi, tank bilgileri =====
+    const CX={focus:0,look:null,t:0,mark:null,n:0,last:new WeakMap(),first:null};
+    function camRig(mode,lead,dt,jx,jy){
+      const alive=battleUnits.filter(u=>u.alive),mine=alive.filter(u=>u.team==='blue');
+      const u=(drive.on?battleUnits[0]:mine[CX.focus%Math.max(1,mine.length)])||lead;
+      CX.t+=dt;if(!CX.look)CX.look=new THREE.Vector3();
+      let cx=0,cz=0,sp=0;alive.forEach(a=>{cx+=a.rig.root.position.x/alive.length;cz+=a.rig.root.position.z/alive.length;});
+      alive.forEach(a=>{sp=Math.max(sp,Math.hypot(a.rig.root.position.x-cx,a.rig.root.position.z-cz));});const D=Math.max(60,sp*1.25);
+      let pos=new THREE.Vector3(cx,D,cz+D*.85),look=new THREE.Vector3(cx,0,cz),fov=48,speed=3;
+      if(mode==='ultra')pos.set(cx,D*2,cz+D*1.5);
+      else if(mode!=='wide'&&u){
+        const r=u.rig.root,p=r.position,k=(u.rig.fit||(u.rig.fit=sizeOf(u.rig)))/6.5,h=r.rotation.y+(u.rig.turretGroup.rotation.y||0),fx=Math.sin(h),fz=Math.cos(h);
+        const at=(back,side,up)=>new THREE.Vector3(p.x-fx*back*k+fz*side*k,up*k,p.z-fz*back*k-fx*side*k);
+        speed=6;
+        if(mode==='chase'){pos=at(13,0,6);look=at(-10,0,2);fov=52;}
+        else if(mode==='gunner'){pos=at(-.4,.45,3.2);look=at(-40,.45,2.4);fov=30;speed=14;}
+        else if(mode==='commander'){pos=at(1.6,0,5);look=at(-18,0,2);fov=62;speed=10;}
+        else if(mode==='track'){pos=at(-2,6,1.1);look=at(0,0,.9);fov=40;}
+        else if(mode==='orbit'){const a=CX.t*.35;pos.set(p.x+Math.sin(a)*13*k,4.5*k,p.z+Math.cos(a)*13*k);look=at(0,0,1.6);fov=38;speed=4;}
+        else if(mode==='drone'){pos=at(18,8,30);look=at(-6,0,0);fov=50;speed=2;}
+        else if(mode==='duel'){const foe=alive.filter(x=>x.team!==u.team).sort((a,b)=>a.rig.root.position.distanceToSquared(p)-b.rig.root.position.distanceToSquared(p))[0];
+          if(foe){const q=foe.rig.root.position,dx=q.x-p.x,dz=q.z-p.z,d=Math.hypot(dx,dz)||1;pos.set(p.x-dx/d*12*k+dz/d*4*k,6*k,p.z-dz/d*12*k-dx/d*4*k);look.set(q.x,2*k,q.z);fov=40;}
+          else{pos=at(13,0,6);look=at(-10,0,2);}}
+        if(u.rig.cannonRecoil>0){jx+=(Math.random()-.5)*u.rig.cannonRecoil;jy+=(Math.random()-.5)*u.rig.cannonRecoil;}
+      }
+      const a=1-Math.exp(-speed*dt);
+      pos.x+=jx;pos.y+=jy;battleCam.position.lerp(pos,a);CX.look.lerp(look,a);battleCam.lookAt(CX.look);
+      battleCam.fov+=(fov-battleCam.fov)*a;battleCam.updateProjectionMatrix();
+    }
+    function trackMarks(){
+      if(!CX.mark){const c=document.createElement('canvas');c.width=64;c.height=64;const x=c.getContext('2d');
+        x.fillStyle='rgba(60,40,20,.35)';x.fillRect(6,0,52,64);x.fillStyle='rgba(35,22,10,.8)';
+        for(let y=2;y<64;y+=16){x.fillRect(8,y,22,7);x.fillRect(34,y+4,22,7);}
+        CX.mark=new THREE.InstancedMesh(new THREE.PlaneGeometry(.66,1.05).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),1600);
+        CX.mark.frustumCulled=false;CX.mark.count=0;battleScene.add(CX.mark);}
+      if(CX.first!==battleUnits[0]){CX.first=battleUnits[0];CX.n=0;CX.mark.count=0;CX.last=new WeakMap();}
+      const o=new THREE.Object3D();
+      battleUnits.forEach(u=>{if(!u.alive)return;const r=u.rig.root,p=r.position,k=r.scale.x||1,l=CX.last.get(u);
+        if(!l){CX.last.set(u,{x:p.x,z:p.z});return;}
+        const dx=p.x-l.x,dz=p.z-l.z,d=Math.hypot(dx,dz);if(d<.9*k)return;
+        if(d<25*k){const h=Math.atan2(dx,dz),steps=Math.ceil(d/k);
+          for(let i=1;i<=steps;i++)[-1.68,1.68].forEach(s=>{o.position.set(l.x+dx*i/steps+Math.cos(h)*s*k,.12,l.z+dz*i/steps-Math.sin(h)*s*k);o.rotation.y=h;o.scale.set(k,1,k);o.updateMatrix();
+            CX.mark.setMatrixAt(CX.n%1600,o.matrix);CX.n++;});
+          CX.mark.count=Math.min(CX.n,1600);CX.mark.instanceMatrix.needsUpdate=true;}
+        l.x=p.x;l.z=p.z;});
+    }
+    const INFO={
+      firtina:['Gerçek hayatta: 155 mm/52 kalibre kundağı motorlu obüs','Mürettebat 5 • Menzil yaklaşık 40 km','Görev: cephe gerisinden ateş desteği'],
+      abrams:['Gerçek hayatta: 120 mm M256 yivsiz top','Mürettebat 4 • 1500 bg gaz türbini','Görev: ana muharebe tankı'],
+      leo2a7:['Gerçek hayatta: 120 mm L/55 yivsiz top ailesi','Mürettebat 4 • 1500 bg dizel','Görev: ana muharebe tankı'],
+      t90m:['Gerçek hayatta: 125 mm yivsiz top, otomatik doldurucu','Mürettebat 3 • yaklaşık 1130 bg dizel','Görev: ana muharebe tankı'],
+      altay:['Hareket: çift palet, her yanda 7 tekerlek','Yetenekler: gelişmiş zırh, hızlı ateş, termal, aktif savunma, güçlü motor'],
+      tx1:['İkincil: çift roket podu, otomatik makineli','Yetenekler: aktif zırh, hassas atış, termal, roket, duman, Predator modu']};
+    function infoDetail(d,def){
+      const rank=key=>1+TANK_DEFS.filter(t=>t[key]>def[key]).length;
+      const rows=['<b>Sınıf / görev:</b> '+def.role,'<b>Nadirlik:</b> '+def.rarity,'<b>Can:</b> '+def.hp+' ('+TANK_DEFS.length+' tank içinde '+rank('hp')+'.)',
+        '<b>Hasar:</b> '+def.dmg+' ('+rank('dmg')+'.)','<b>Hız:</b> '+def.speed+' ('+rank('speed')+'.)','<b>Üst silah:</b> '+def.rwsName,...(INFO[def.id]||['Oyuna özel kurgu tank'])];
+      d.insertAdjacentHTML('beforeend',rows.map(x=>'<div class="rounded-lg bg-slate-900 border border-slate-800 px-2 py-1">'+x+'</div>').join(''));
+    }
+    (function(){const b=document.createElement('button');b.type='button';b.textContent='🎯 Odak tankı';b.style.cssText='position:fixed;left:calc(50% + 52px);top:104px;z-index:30;background:#0f172a;border:1px solid #38bdf8;color:#fff;border-radius:8px;padding:8px;font:700 11px sans-serif;display:none';
+      b.onclick=()=>{CX.focus++;};document.body.appendChild(b);setInterval(()=>{b.style.display=state.tab==='battle'?'block':'none';},300);})();
+
+    // ===== ALTAY GEN 2 ve T-X1 PREDATOR =====
+    function decal(w,h,draw){const c=document.createElement('canvas');c.width=512;c.height=Math.round(512*h/w);const x=c.getContext('2d');draw(x,c.width,c.height);
+      return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(c),transparent:true,side:THREE.DoubleSide}));}
+    function buildPhotoTank(id){
+      const P=id==='tx1',G=()=>new THREE.Group();
+      const root=G(),H=G(),T=G(),B=G(),R=G(),L=G(),Rt=G(),S=G();
+      const std=(c,m,r)=>new THREE.MeshStandardMaterial({color:c,metalness:m,roughness:r,envMapIntensity:1.3,wireframe:state.wireframe});
+      const body=P?std(0x15161b,.85,.35):std(0x343d2c,.55,.55),plate=P?std(0x26282f,.8,.4):std(0x4a513c,.55,.55),dark=std(0x17191d,.75,.45),rub=std(0x0b0c0e,.2,.9);
+      const led=c=>new THREE.MeshStandardMaterial({color:c,emissive:c,emissiveIntensity:2.6});
+      const A=led(P?0x8b2cff:0x008cff),Red=led(0xff1a22);
+      const GC={},geo=(k,f)=>GC[k]||(GC[k]=f());
+      const bx=(g,m,w,h,d,x,y,z,rx,ry,rz)=>mk(g,geo('b'+[w,h,d],()=>new THREE.BoxGeometry(w,h,d)),m,x,y,z,rx,ry,rz);
+      const cy=(g,m,a,b,h,x,y,z,rx,ry,rz,n)=>mk(g,geo('c'+[a,b,h,n||18],()=>new THREE.CylinderGeometry(a,b,h,n||18)),m,x,y,z,rx,ry,rz);
+      const side=(g,m,pts,w,x)=>{const s=new THREE.Shape();pts.forEach((p,i)=>s[i?'lineTo':'moveTo'](p[0],p[1]));
+        const q=new THREE.ExtrudeGeometry(s,{depth:w,bevelEnabled:true,bevelSize:.04,bevelThickness:.04,bevelSegments:1});q.rotateY(-Math.PI/2);q.translate(w/2,0,0);return mk(g,q,m,x,0,0);};
+      const top=(g,m,pts,h,y)=>{const s=new THREE.Shape();pts.forEach((p,i)=>s[i?'lineTo':'moveTo'](p[0],-p[1]));
+        const q=new THREE.ExtrudeGeometry(s,{depth:h,bevelEnabled:true,bevelSize:.06,bevelThickness:.06,bevelSegments:1});q.rotateX(-Math.PI/2);return mk(g,q,m,0,y,0);};
+      // Gövde: alçak, eğimli burun
+      side(H,body,[[-3.2,.65],[2.7,.65],[3.35,1.05],[2.2,1.55],[-3.2,1.55]],2.5,0);
+      [-.8,0,.8].forEach(x=>bx(H,plate,.68,.14,.95,x,1.36,2.78,.4));
+      for(let i=0;i<9;i++)bx(H,dark,1.7,.05,.1,0,1.62,-1.9-i*.13);
+      bx(H,dark,1.2,.55,.1,0,1.1,-3.25);
+      const wheels=[],links=[];
+      [-1,1].forEach(e=>{
+        const tg=e<0?L:Rt,x=e*1.68;
+        for(let i=0;i<7;i++){const w=G();w.position.set(x,.46,-2.55+i*.85);tg.add(w);wheels.push(w);
+          cy(w,rub,.4,.4,.5,0,0,0,0,0,Math.PI/2,24);cy(w,plate,.27,.27,.56,0,0,0,0,0,Math.PI/2);cy(w,dark,.09,.09,.62,0,0,0,0,0,Math.PI/2,8);
+          for(let k=0;k<6;k++)bx(w,dark,.04,.06,.06,e*.29,Math.cos(k*1.047)*.18,Math.sin(k*1.047)*.18);
+          if(P)mk(w,new THREE.TorusGeometry(.29,.025,8,24),Red,e*.29,0,0,0,Math.PI/2);}
+        // Çift palet: iç ve dış pabuç sırası
+        [-.17,.17].forEach(dx=>{for(let z=-3;z<=3;z+=LOW?.4:.24)[.98,.04].forEach(y=>links.push(bx(tg,dark,.3,.09,.18,x+dx,y,z)));});
+        [-3.05,3.05].forEach(z=>cy(tg,dark,.34,.34,.66,x,.55,z,0,0,Math.PI/2,12));
+        side(H,body,[[-3.3,1.08],[2.9,1.08],[3.4,1.2],[2.6,1.62],[-3.3,1.62]],.78,x);
+        for(let i=0;i<6;i++){const z=-2.6+i*.98;bx(S,i%2?body:plate,.14,.62,.93,e*2.1,1.12,z);bx(S,dark,.05,.05,.05,e*2.19,1.33,z-.35);bx(S,dark,.05,.05,.05,e*2.19,1.33,z+.35);}
+        [-2.5,.2,2.1].forEach(z=>bx(H,A,.3,.07,.5,e*1.85,1.7,z));
+        bx(H,A,.55,.1,.08,e*1.6,1.3,3.33);bx(H,P?Red:A,.35,.07,.08,e*.75,1.12,3.33);
+        bx(H,Red,.45,.16,.08,e*1.55,1.32,-3.37);
+        const name=decal(P?1.3:1.5,.5,(c,w,h)=>{c.fillStyle='#fff';c.textAlign='center';c.textBaseline='middle';
+          c.font='900 '+(P?78:130)+'px sans-serif';if(P){c.fillText('T-X1',w/2,h*.3);c.fillText('PREDATOR',w/2,h*.72);}else c.fillText('ALTAY',w/2,h/2);});
+        name.position.set(e*2.2,1.15,P?.9:.2);name.rotation.y=e*Math.PI/2;S.add(name);
+        if(P){const cat=decal(1.35,.7,(c,w,h)=>{const poly=(col,p)=>{c.fillStyle=col;c.beginPath();p.forEach((q,i)=>c[i?'lineTo':'moveTo'](q[0]*w,q[1]*h));c.fill();};
+            poly('#d0161f',[[0,.95],[.3,.3],[.5,.75],[.62,.55],[.7,.98]]);poly('#050506',[[.2,.55],[.45,.15],[.55,0],[.65,.18],[.82,.2],[1,.45],[.85,.55],[.98,.8],[.7,.72],[.5,.85]]);poly('#ff2a2a',[[.72,.35],[.82,.33],[.77,.43]]);poly('#fff',[[.86,.58],[.9,.7],[.93,.6]]);});
+          cat.position.set(e*2.2,1.14,-1.1);cat.rotation.y=e*Math.PI/2;if(e<0)cat.scale.x=-1;S.add(cat);}
+      });
+      // Taret
+      T.position.set(0,1.72,-.35);
+      const tp=P?[[-.55,1.75],[.45,1.75],[1.5,.55],[1.65,-.9],[1.2,-1.7],[-1.3,-1.7],[-1.5,-.3]]:[[-.55,1.65],[.55,1.65],[1.45,.7],[1.5,-1.6],[-1.5,-1.6],[-1.45,.7]];
+      cy(T,dark,1.2,1.25,.14,0,0,0);top(T,body,tp,.6,.04);top(T,plate,tp.map(p=>[p[0]*.72,p[1]*.75-.1]),.2,.7);
+      [-1,1].forEach(e=>{
+        bx(T,plate,.2,.45,1.1,e*1.52,.33,-.5);bx(T,A,.05,.07,.45,e*1.64,.5,-.2);bx(T,P?Red:A,.3,.07,.06,e*.95,.55,1.22,0,e*.8);
+        const f=decal(.6,.4,(c,w,h)=>c.drawImage(makeRealFlagTexture('tr').image,0,0,w,h));f.position.set(e*1.66,.33,-.65);f.rotation.y=e*Math.PI/2;T.add(f);
+        for(let i=0;i<4;i++)cy(T,dark,.07,.07,.34,e*1.4,.78,.15-i*.19,-.5,0,-e*.6,8);
+        for(let i=0;i<5;i++)bx(T,dark,.06,.38,.06,e*(.25+i*.27),.35,-1.82);
+        cy(T,dark,.01,.02,1.5,e*1.15,1.55,-1.45,0,0,0,6);
+        cy(T,dark,.22,.25,.14,e*.62,.99,-.55);
+      });
+      bx(T,dark,2.8,.07,.07,0,.55,-1.82);
+      bx(T,dark,.4,.42,.4,-.75,1.15,.15);bx(T,P?Red:A,.24,.18,.04,-.75,1.19,.37);
+      // Ana top (namlu freni, duman tahliyesi)
+      B.position.set(0,.36,1.55);const len=P?4.7:4.4,k=P?1.3:1,oct=P?8:20;
+      bx(B,plate,.85,.45,.55,0,0,0);
+      cy(B,dark,.15*k,.17*k,len*.4,0,0,len*.2,Math.PI/2,0,0,oct);cy(B,body,.11*k,.12*k,len*.62,0,0,len*.69,Math.PI/2,0,0,oct);
+      cy(B,plate,.19*k,.19*k,.8,0,0,len*.52,Math.PI/2,0,0,oct);cy(B,dark,.17*k,.17*k,.45,0,0,len-.1,Math.PI/2,0,0,P?6:16);
+      [-1,1].forEach(e=>bx(B,rub,.04,.1,.22,e*.165*k,0,len-.1));
+      mk(B,new THREE.CircleGeometry(.08*k,16),rub,0,0,len+.135);
+      if(P)[.14,.4,.64,.82].forEach(f=>mk(B,new THREE.TorusGeometry(.2,.025,8,24),f>.8?Red:A,0,0,len*f));
+      cy(B,dark,.04,.04,.7,.32,.05,.55,Math.PI/2,0,0,8); // koaksiyel MT
+      T.add(B);
+      // Taret üstü otomatik silah
+      R.position.set(.35,.98,.25);
+      cy(R,dark,.22,.27,.16,0,0,0);bx(R,plate,.34,.28,.45,0,.22,0);bx(R,dark,.2,.22,.3,-.28,.22,-.05);bx(R,A,.1,.1,.03,.24,.26,.2);
+      const pod=G(),muz=new THREE.Object3D();cy(pod,dark,.035,.045,1,0,.27,.65,Math.PI/2,0,0,10);bx(pod,dark,.09,.09,.16,0,.27,1.18);muz.position.set(0,.27,1.3);pod.add(muz);R.add(pod);
+      R.userData={muzzles:[muz],barrels:[pod],nextBarrel:0};T.add(R);
+      const tubes=[];
+      if(P)[-1,1].forEach(e=>{bx(T,body,.45,.42,.95,e*1.85,.5,-.95);for(let i=0;i<4;i++){const m=new THREE.Object3D();m.position.set(e*1.85+(i%2?.1:-.1),.5+(i<2?.1:-.1),-.45);T.add(m);tubes.push(m);cy(T,rub,.075,.075,.06,m.position.x,m.position.y,-.46,Math.PI/2);}bx(T,Red,.47,.05,.3,e*1.85,.73,-.9);});
+      const flag=new THREE.Mesh(new THREE.PlaneGeometry(.8,.52,10,2),new THREE.MeshBasicMaterial({map:makeRealFlagTexture('tr'),side:THREE.DoubleSide}));
+      flag.position.set(-1.57,2,-1.45);T.add(flag);cy(T,dark,.015,.02,2,-1.15,1.3,-1.45);
+      root.add(H,L,Rt,S,T);
+      return {root,hullGroup:H,turretGroup:T,barrelGroup:B,rwsPivot:R,leftTrackGroup:L,rightTrackGroup:Rt,skirtGroup:S,flagMesh:flag,barrelLen:len,cannonRecoil:0,baseZ:1.55,tankId:id,wheels,links,tubes,
+        setExploded(on){T.position.y=on?2.9:1.72;L.position.x=on?-.9:0;Rt.position.x=on?.9:0;S.position.y=on?.7:0;}};
+    }
+    const PX={fx:[],cool:0,fast:0,drive:0,rk:8};
+    function puff(p,col,size,life,v,grow,op){const m=new THREE.Mesh(new THREE.SphereGeometry(size,10,8),new THREE.MeshBasicMaterial({color:col,transparent:true,opacity:op||.8,depthWrite:false}));
+      m.position.copy(p);studioScene.add(m);PX.fx.push({m,v:v||new THREE.Vector3(),t:0,life,grow:grow||0,op:op||.8});}
+    const rnd=s=>new THREE.Vector3((Math.random()-.5)*s,Math.random()*s*.4,(Math.random()-.5)*s);
+    function muzzleFx(p,d){puff(p,0xfff1b0,.3,.14,null,6,1);puff(p,0xff7a1a,.45,.22,d.clone().multiplyScalar(3),4);
+      for(let i=0;i<14;i++)puff(p,0x777b80,.14,1+Math.random(),d.clone().multiplyScalar(Math.random()*3).add(rnd(1.4)),1.3,.5);}
+    function ability(k){
+      const r=showcaseRig;if(!r||!r.wheels)return;const P=r.tankId==='tx1',at=(x,y,z,o)=>(o||r.turretGroup).localToWorld(new THREE.Vector3(x,y,z));
+      r.root.updateMatrixWorld(true);
+      if(k==='Ana top')fireShowcaseCannon();
+      if(k==='Koaksiyel MT')for(let i=0;i<10;i++)setTimeout(()=>{if(showcaseRig!==r)return;const o=at(.32,.05,.95,r.barrelGroup),d=new THREE.Vector3(0,0,1).applyQuaternion(r.barrelGroup.getWorldQuaternion(new THREE.Quaternion()));spawnTracer(o,d,60,.9,.035,0xffd23f,false,studioScene);puff(o,0xffc04d,.09,.08);audio.playMG(r.tankId);},i*80);
+      if(k==='Taret silahı')for(let i=0;i<8;i++)setTimeout(()=>{if(showcaseRig===r)fireRWSRound(r.rwsPivot,r.tankId,studioScene);},i*90);
+      if(k==='Duman perdesi')for(let i=0;i<60;i++){const a=i/60*Math.PI*2;puff(at(Math.sin(a)*1.5,.8,Math.cos(a)*1.5),0xb8bcc2,.3,3+Math.random(),new THREE.Vector3(Math.sin(a)*1.4,.25,Math.cos(a)*1.4),.6,.55);}
+      if(k==='Aktif savunma'){puff(at(0,0,0),0x39c6ff,3.4,2.5,null,.05,.18);[-1,1].forEach(e=>setTimeout(()=>{puff(at(e*3.2,.9,.8),0xffb020,.3,.4,null,5,1);for(let i=0;i<12;i++)puff(at(e*3.2,.9,.8),0xffe08a,.06,.5,rnd(7));},e<0?300:900));}
+      if(k==='Gelişmiş zırh')puff(at(0,-.4,0),0xff9d2e,3.6,4,null,0,.14);
+      if(k==='Termal görüş'){const p=at(0,0,6);[[0,0,.4],[0,.5,.22],[0,-.45,.3]].forEach(q=>puff(p.clone().add(new THREE.Vector3(q[0],q[1],0)),0xff3b10,q[2],3.5,null,0,.95));tone('sine',900,1800,.3,.2);}
+      if(k==='Hızlı ateş'){PX.fast=8;PX.cool=0;tone('triangle',300,900,.3,.2);}
+      if(k==='Güçlü motor'||k==='Predator modu'){PX.drive=6;audio.playEngine(r.tankId);if(P){PX.fast=6;puff(at(0,0,0),0x8b2cff,3,1.2,null,.6,.2);}}
+      if(k==='Palet hareketi'){PX.drive=PX.drive>0?0:30;audio.playEngine(r.tankId);}
+      if(k==='Roket salvosu'&&PX.rk>0){for(let i=0;i<4&&PX.rk>0;i++){PX.rk--;const m=r.tubes[(7-PX.rk)*3%8];setTimeout(()=>{if(showcaseRig!==r)return;const o=m.getWorldPosition(new THREE.Vector3()),d=m.getWorldDirection(new THREE.Vector3());d.y+=.12;
+          spawnTracer(o,d,16,.8,.08,0xff6a00,true,studioScene);for(let j=0;j<8;j++)puff(o,0x9a9a9a,.1,1,d.clone().multiplyScalar(-Math.random()*3).add(rnd(.8)),1,.5);tone('sawtooth',500,80,.4,.25);
+          setTimeout(()=>{const h=o.clone().addScaledVector(d.normalize(),9);puff(h,0xff7a1a,.5,.5,null,4,1);for(let j=0;j<10;j++)puff(h,0x555555,.2,1.2,rnd(3),1,.6);},560);},i*220);}
+        if(PX.rk===0)setTimeout(()=>{PX.rk=8;},15000);}
+    }
+    function specDetail(d,def){
+      def.lv=def.lv||1;const b=document.createElement('button');b.type='button';b.className='w-full py-2 rounded-lg bg-purple-600 font-black';
+      b.textContent=def.lv<5?'Seviye '+def.lv+' • Yükselt':'Seviye 5 • En üst';b.onclick=()=>{if(def.lv<5){[def.hp,def.dmg]=def.levels[def.lv++];updateHeaderAndInfo();}};d.prepend(b);
+      d.insertAdjacentHTML('beforeend',def.spec.map(s=>'<div class="rounded-lg bg-slate-900 border border-slate-800 px-2 py-1">'+s+'</div>').join(''));
+    }
+    (function(){const bar=document.createElement('div');bar.id='px-bar';bar.style.cssText='position:fixed;right:6px;top:22%;z-index:30;display:flex;flex-direction:column;gap:4px;max-height:56%;overflow-y:auto';document.body.appendChild(bar);
+      let shown='',last=performance.now();
+      (function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,Math.max(0,((now||last)-last)/1000));last=now||last;
+        const r=showcaseRig,id=(state.tab==='garage'||state.tab==='workshop')&&r&&r.wheels?r.tankId:'';
+        if(id!==shown){shown=id;bar.innerHTML='';PX.drive=PX.fast=PX.cool=0;
+          if(id)['Ana top','Koaksiyel MT','Taret silahı','Duman perdesi','Aktif savunma','Gelişmiş zırh','Termal görüş','Hızlı ateş',...(id==='tx1'?['Roket salvosu','Predator modu']:['Güçlü motor']),'Palet hareketi'].forEach(n=>{
+            const b=document.createElement('button');b.type='button';b.textContent=n;b.style.cssText='background:rgba(15,23,42,.88);border:1px solid '+(id==='tx1'?'#8b2cff':'#008cff')+';color:#fff;border-radius:8px;padding:6px 8px;font:700 10px Inter,sans-serif';b.onclick=()=>ability(n);bar.appendChild(b);});}
+        PX.cool-=dt;PX.fast-=dt;
+        if(PX.drive>0&&r&&r.wheels){PX.drive-=dt;r.wheels.forEach(w=>w.rotation.x+=dt*8);r.links.forEach(l=>{l.position.z+=(l.position.y>.5?1:-1)*dt*3;if(l.position.z>3)l.position.z-=6;if(l.position.z<-3)l.position.z+=6;});}
+        for(let i=PX.fx.length-1;i>=0;i--){const f=PX.fx[i];f.t+=dt;f.m.position.addScaledVector(f.v,dt);f.v.multiplyScalar(.97);f.m.scale.setScalar(1+f.grow*f.t);f.m.material.opacity=f.op*Math.max(0,1-f.t/f.life);
+          if(f.t>=f.life){studioScene.remove(f.m);f.m.geometry.dispose();f.m.material.dispose();PX.fx.splice(i,1);}}
+      })();})();
+
+    function rebuildShowcase() {
+      if (showcaseRig) studioScene.remove(showcaseRig.root);
+      showcaseRig = buildTankRig(state.selectedTankId);
+      showcaseRig.fit = sizeOf(showcaseRig);
+      showcaseRig.setExploded(state.exploded);
+      studioScene.add(showcaseRig.root);
+      updateHeaderAndInfo();
+    }
+
+    const tracers = [];
+    const particles = [];
+
+    function spawnTracer(origin, dir, speed, len, radius, colorHex, isCannon, targetScene) {
+      const scn = targetScene || studioScene;
+      const geo = new THREE.CylinderGeometry(radius, radius * 0.55, len, 8);
+      geo.rotateX(Math.PI / 2);
+      const mesh = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({ color: colorHex }));
+      mesh.position.copy(origin);
+      mesh.lookAt(origin.clone().add(dir));
+      scn.add(mesh);
+      tracers.push({ mesh, dir: dir.clone().normalize(), speed, life: isCannon ? 1.4 : 0.85, scene: scn });
+    }
+
+    function spawnFxBurst(origin, colorHex, count, speed, targetScene) {
+      if (particles.length > 90) return;
+      const scn = targetScene || studioScene;
+      for (let i = 0; i < count; i++) {
+        const m = new THREE.Mesh(
+          new THREE.SphereGeometry(0.14 + Math.random() * 0.16, 6, 6),
+          new THREE.MeshBasicMaterial({ color: colorHex, transparent: true, opacity: 0.9 })
+        );
+        m.position.copy(origin); scn.add(m);
+        particles.push({
+          mesh: m,
+          vel: new THREE.Vector3((Math.random() - 0.5) * speed, Math.random() * speed * 0.65, (Math.random() - 0.5) * speed),
+          life: 0.45 + Math.random() * 0.35, scene: scn
+        });
+      }
+    }
+
+    function fireRWSRound(rwsPivot, tankId, targetScene) {
+      if (tankId === 'indom') {
+        if (targetScene === studioScene) launchMissile(showcaseRig, studioScene, null, 'blue');
+        else { const u = battleUnits.find(x => x.rig.rwsPivot === rwsPivot); const now = performance.now();
+          if (u && now > (u.nextMsl || 0)) { u.nextMsl = now + 7000; const foe = battleUnits.find(x => x.team !== u.team && x.alive);
+            if (foe) for (let i = 0; i < 4; i++) setTimeout(() => launchMissile(u.rig, battleScene, foe, u.team), i * 160); } }
+        return;
+      }
+      if (!rwsPivot || !rwsPivot.userData || !rwsPivot.userData.muzzles.length) return;
+      const ud = rwsPivot.userData;
+      const idx = ud.nextBarrel % ud.muzzles.length;
+      ud.nextBarrel++;
+      const muzzle = ud.muzzles[idx];
+      const pod = ud.barrels[idx];
+      const origin = new THREE.Vector3();
+      const dir = new THREE.Vector3(0, 0, 1);
+      muzzle.getWorldPosition(origin);
+      muzzle.getWorldDirection(dir);
+      if (pod) {
+        pod.position.z = -0.16;
+        setTimeout(() => { pod.position.z = 0; }, 72);
+      }
+      const c = (tankId === 'drex07' || tankId === 'drexn' || tankId === 'indom') ? 0x00e5ff : (tankId === 'drexM1' ? 0xff3355 : 0xfbbf24);
+      spawnTracer(origin, dir, 76, 1.8, 0.06, c, false, targetScene);
+      spawnFxBurst(origin, c, 3, 4.5, targetScene);
+      audio.playMG(tankId);
+    }
+
+    // ==================== 8× BÜYÜTÜLMÜŞ SAVAŞ SAHNESİ (1440×1440) ====================
+    const battleScene = new THREE.Scene();
+    battleScene.background = new THREE.Color(0xc2a278);
+    battleScene.fog = new THREE.Fog(0xc2a278, 360, 1180);
+    const battleCam = new THREE.PerspectiveCamera(48, 16 / 9, 1, 2400);
+    battleCam.position.set(0, 260, 220);
+    battleCam.lookAt(0, 0, 0);
+
+    battleScene.add(new THREE.AmbientLight(0xfff1dc, 0.85));
+    const sun = new THREE.DirectionalLight(0xfff4e0, 1.65);
+    sun.position.set(180, 320, 140); sun.castShadow = true;
+    battleScene.add(sun);
+
+    const ground = new THREE.Mesh(
+      new THREE.PlaneGeometry(MAP_SIZE, MAP_SIZE),
+      new THREE.MeshStandardMaterial({ color: 0xc2a278, roughness: 0.94, metalness: 0.04 })
+    );
+    ground.rotation.x = -Math.PI / 2; ground.receiveShadow = true; battleScene.add(ground);
+
+    const rockMat = new THREE.MeshStandardMaterial({ color: 0x9c7b56, roughness: 0.95 });
+    const rockLayout = [
+      { x: -160, z: -80, w: 68, h: 28, d: 52 },
+      { x:  160, z:  90, w: 72, h: 32, d: 56 },
+      { x:    0, z:   0, w: 48, h: 22, d: 48 },
+      { x: -320, z: 180, w: 92, h: 42, d: 74 },
+      { x:  320, z:-190, w: 98, h: 46, d: 70 },
+      { x: -420, z:-260, w: 120, h: 52, d: 90 },
+      { x:  440, z: 240, w: 110, h: 48, d: 88 }
+    ];
+    rockLayout.forEach(o => {
+      const rock = new THREE.Mesh(new THREE.BoxGeometry(o.w, o.h, o.d), rockMat);
+      rock.position.set(o.x, o.h * 0.5, o.z);
+      rock.castShadow = true; rock.receiveShadow = true; battleScene.add(rock);
+    });
+
+    {const g=noiseTex(40);ground.material.map=g;ground.material.bumpMap=g;ground.material.bumpScale=1.2;ground.material.needsUpdate=true;
+      rockLayout.forEach((o,i)=>{const r=battleScene.children.find(c=>c.geometry&&c.geometry.type==='BoxGeometry'&&c.position.x===o.x&&c.position.z===o.z);if(!r)return;
+        const geo=new THREE.DodecahedronGeometry(1,1),p=geo.attributes.position;for(let k=0;k<p.count;k++){const x=p.getX(k),y=p.getY(k),z=p.getZ(k),n=1+.22*Math.sin(x*7+i)*Math.sin(y*9)*Math.sin(z*8+i);p.setXYZ(k,x*n,y*n,z*n);}
+        geo.computeVertexNormals();r.geometry=geo;r.scale.set(o.w*.55,o.h*.7,o.d*.55);r.position.y=o.h*.3;});
+      const std=(c)=>new THREE.MeshStandardMaterial({color:c,roughness:.95,flatShading:true}),R=Math.random,d=new THREE.Object3D();
+      const scatter=(geo,mat,n,fn)=>{const im=new THREE.InstancedMesh(geo,mat,n);for(let i=0;i<n;i++){d.rotation.set(0,0,0);d.scale.set(1,1,1);fn(i);d.updateMatrix();im.setMatrixAt(i,d.matrix);}im.castShadow=true;battleScene.add(im);};
+      const trees=[];for(let i=0;i<120;i++)trees.push([(R()<.5?-1:1)*(150+R()*450),(R()-.5)*1000,.7+R()*.8]);
+      const tree=(geo,c,y)=>scatter(geo,std(c),120,i=>{const [x,z,k]=trees[i];d.position.set(x,y*k,z);d.scale.setScalar(k);});
+      tree(new THREE.CylinderGeometry(1.2,1.8,9,6),0x5b4330,4.5);tree(new THREE.ConeGeometry(8,17,8),0x3f5f35,16);tree(new THREE.ConeGeometry(5.5,12,8),0x4d7340,24);
+      scatter(new THREE.DodecahedronGeometry(2.5),std(0x8a7358),260,()=>{d.position.set((R()-.5)*1100,.5,(R()-.5)*1100);d.rotation.set(R()*3,R()*3,0);d.scale.setScalar(.3+R());});
+      scatter(new THREE.ConeGeometry(130,170,7),std(0x8d6f55),22,i=>{const a=i/22*6.283;d.position.set(Math.cos(a)*780,60,Math.sin(a)*780);d.rotation.y=R()*3;d.scale.set(1,.6+R()*.8,1);});
+      const wall=std(0x9a9086),hole=std(0x2a2622);
+      [[-250,-60],[260,-40],[-230,300],[250,-320]].forEach(([x,z])=>{const h=30+R()*30;[[0,h/2,0,34,h,4,wall],[-17,h*.35,14,4,h*.7,30,wall],[5,3,14,16,6,12,wall]].forEach(([a,b,c,w,hh,dd,m])=>mk(battleScene,new THREE.BoxGeometry(w,hh,dd),m,x+a,b,z+c));
+        for(let r=1;r<h/11;r++)for(let c=-1;c<2;c++)mk(battleScene,new THREE.BoxGeometry(5,6,.5),hole,x+c*10,r*11,z+2.2);});}
+    const battleUnits = [];
+    let battlePhase = 'plan';
+    let execTimer = 0;
+    let turnCount = 1;
+    let totalDmgDealt = 0;
+    let totalKills = 0;
+    const planLines = new THREE.Group();
+    battleScene.add(planLines);
+
+    function smoothAngleToward(current, target, maxStep) {
+      let diff = target - current;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      if (Math.abs(diff) <= maxStep) return target;
+      return current + Math.sign(diff) * maxStep;
+    }
+
+    const drive = { on: false, keys: {} };
+    function setDrive(on) {
+      initBattle();
+      drive.on = on; drive.keys = {};
+      document.getElementById('drv-pad').style.display = on ? 'flex' : 'none';
+      document.getElementById('drv-btn').textContent = on ? 'Sürüşten çık' : '🎮 Kendin sür';
+      if (on) { battlePhase = 'exec'; execTimer = 1e9; document.getElementById('bat-phase-label').textContent = 'MANUEL SÜRÜŞ'; }
+    }
+    function drivePlayer(u, dt) {
+      const k = drive.keys, r = u.rig.root;
+      r.rotation.y += ((k.l ? 1 : 0) - (k.r ? 1 : 0)) * dt * 1.6;
+      const v = (k.f ? 34 : 0) - (k.b ? 20 : 0);
+      r.position.x = THREE.MathUtils.clamp(r.position.x + Math.sin(r.rotation.y) * v * dt, -300, 300);
+      r.position.z = THREE.MathUtils.clamp(r.position.z + Math.cos(r.rotation.y) * v * dt, -300, 300);
+    }
+    (function () {
+      const map = { KeyW: 'f', ArrowUp: 'f', KeyS: 'b', ArrowDown: 'b', KeyA: 'l', ArrowLeft: 'l', KeyD: 'r', ArrowRight: 'r', Space: 'x' };
+      const key = (e, down) => { if (drive.on && map[e.code]) { e.preventDefault(); drive.keys[map[e.code]] = down; } };
+      window.addEventListener('keydown', e => key(e, true));
+      window.addEventListener('keyup', e => key(e, false));
+      window.addEventListener('blur', () => { drive.keys = {}; });
+      const host = document.getElementById('view-battle');
+      const css = 'width:54px;height:54px;border-radius:14px;background:rgba(15,23,42,.8);color:#fff;font-size:22px;border:1px solid #64748b;touch-action:none;user-select:none';
+      const btn = (k, t, extra) => '<button type="button" data-k="' + k + '" style="' + css + (extra || '') + '">' + t + '</button>';
+      host.insertAdjacentHTML('beforeend', '<button type="button" id="drv-btn" style="position:absolute;right:8px;top:45%;z-index:35;padding:8px 12px;border-radius:12px;background:#f59e0b;color:#020617;font-weight:900;font-size:12px">🎮 Kendin sür</button>' +
+        '<div id="drv-pad" style="display:none;position:absolute;left:10px;right:10px;bottom:10px;z-index:35;justify-content:space-between;align-items:flex-end">' +
+        '<div style="display:grid;grid-template-columns:repeat(3,54px);gap:6px"><span></span>' + btn('f', '▲') + '<span></span>' + btn('l', '◀') + btn('b', '▼') + btn('r', '▶') + '</div>' +
+        btn('x', 'ATEŞ', ';width:84px;height:84px;border-radius:50%;background:#dc2626;font-weight:900;font-size:16px') + '</div>');
+      host.querySelectorAll('[data-k]').forEach(b => {
+        const set = v => e => { e.preventDefault(); if (v) b.setPointerCapture(e.pointerId); drive.keys[b.dataset.k] = v; };
+        b.addEventListener('pointerdown', set(true));
+        ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => b.addEventListener(n, set(false)));
+      });
+      document.getElementById('drv-btn').addEventListener('click', () => setDrive(!drive.on));
+    })();
+
+    function volley(gun, scene) {
+      gun.muzzles.forEach((m, i) => {
+        const o = new THREE.Vector3(), d = new THREE.Vector3();
+        m.getWorldPosition(o); m.getWorldDirection(d);
+        spawnTracer(o, d, 120, 2.2, 0.07, 0x00e5ff, false, scene);
+        spawnFxBurst(o, 0x00e5ff, 1, 4, scene);
+        gun.shots[i]++;
+      });
+      gun.node.position.z = -0.12; setTimeout(() => { gun.node.position.z = 0; }, 70);
+      audio.playMG('drex07');
+    }
+    function updateGuns(u, enemies, dt) {
+      u.rig.rwsPivot.rotation.y = 0;
+      u.rig.rwsPivot.userData.guns.forEach((g, i) => {
+        const t = enemies.filter(e => e.alive)[i] || enemies.find(e => e.alive);
+        g.cd -= dt;
+        if (!t) { g.target = '-'; return; }
+        g.target = TANK_DEFS.find(d => d.id === t.id).name;
+        const from = new THREE.Vector3(); g.node.getWorldPosition(from);
+        const to = t.rig.root.position.clone().sub(from);
+        const want = Math.atan2(to.x, to.z) - u.rig.root.rotation.y - u.rig.turretGroup.rotation.y;
+        g.node.rotation.y = smoothAngleToward(g.node.rotation.y, want, dt * 3);
+        const off = Math.atan2(Math.sin(want - g.node.rotation.y), Math.cos(want - g.node.rotation.y));
+        if (g.cd > 0 || Math.abs(off) > 0.12 || to.length() > 380) return;
+        g.cd = 0.22 + Math.random() * 0.12;
+        g.node.updateMatrixWorld(true);
+        volley(g, battleScene);
+        let dmg = 0; for (let k = 0; k < 4; k++) dmg += 4 + Math.floor(Math.random() * 3);
+        g.dmg += dmg; t.hp -= absorb(t, dmg); totalDmgDealt += u.team === 'blue' ? dmg : 0;
+        t.hpBar.userData.update(t.hp, t.maxHp);
+        if (t.hp <= 0) {
+          t.alive = false; t.rig.root.visible = false;
+          spawnFxBurst(t.rig.root.position.clone().add(new THREE.Vector3(0, 2, 0)), 0xf97316, 18, 12, battleScene);
+          if (t.team === 'red') totalKills++;
+          updateBattleHUD();
+        }
+      });
+    }
+    (function () {
+      document.body.insertAdjacentHTML('beforeend', '<button type="button" id="mg-btn" style="position:fixed;left:8px;top:45%;z-index:60;padding:8px 12px;border-radius:12px;background:#06b6d4;color:#020617;font-weight:900;font-size:12px">📊 Tüfekler</button>' +
+        '<div id="mg-panel" style="display:none;position:fixed;left:8px;right:8px;top:12%;max-width:380px;max-height:55vh;overflow:auto;z-index:60;background:rgba(2,6,23,.95);border:1px solid #06b6d4;border-radius:14px;padding:12px;color:#e2e8f0;font-size:12px;line-height:1.6">' +
+        '<div id="mg-live"></div><div id="mg-ctl"></div><hr style="margin:8px 0;border-color:#334155">' +
+        '<b>DREX-X NEON:</b> 2 bağımsız tüfek × 4 namlu<br>Mermi hasarı 4–6 · 4 mermilik salvo · 0,22–0,34 sn<br>Tüfek başına yaklaşık 70 hasar/sn · Menzil 380 · Dönüş 172°/sn<br>' +
+        '<b>Diğer tanklar:</b> 1 silah istasyonu · mermi hasarı 14–23 · 0,22–0,34 sn · yaklaşık 65 hasar/sn · Menzil 380</div>');
+      const $ = id => document.getElementById(id);
+      $('mg-btn').addEventListener('click', () => { $('mg-panel').style.display = $('mg-panel').style.display === 'none' ? 'block' : 'none'; });
+      $('mg-ctl').innerHTML = [0, 1].map(i => '<div>' + (i ? 'Sol' : 'Sağ') + ' tüfek (garaj): <input type="range" min="-180" max="180" value="0" data-rot="' + i + '"> <button type="button" data-fire="' + i + '" style="background:#dc2626;border-radius:8px;padding:2px 10px">Ateş</button></div>').join('');
+      const gunsOf = () => {
+        const rig = state.tab === 'battle' ? (battleUnits[0] && battleUnits[0].rig) : showcaseRig;
+        return rig && rig.rwsPivot.userData.guns;
+      };
+      $('mg-ctl').addEventListener('input', e => { const g = gunsOf(); if (g && state.tab !== 'battle') g[+e.target.dataset.rot].node.rotation.y = THREE.MathUtils.degToRad(+e.target.value); });
+      $('mg-ctl').addEventListener('click', e => { const g = gunsOf(); if (g && e.target.dataset.fire && state.tab !== 'battle') { g[+e.target.dataset.fire].node.updateMatrixWorld(true); volley(g[+e.target.dataset.fire], studioScene); } });
+      setInterval(() => {
+        const g = gunsOf();
+        $('mg-ctl').style.display = g && state.tab !== 'battle' ? 'block' : 'none';
+        $('mg-live').innerHTML = !g ? 'Canlı veri için DREX-X NEON seç.' : g.map(x => {
+          const deg = Math.round(THREE.MathUtils.radToDeg(Math.atan2(Math.sin(x.node.rotation.y), Math.cos(x.node.rotation.y))));
+          return '<b>' + x.name + '</b> · hedef: ' + x.target + ' · açı: ' + deg + '°<br>Namlu atışları: ' + x.shots.join(' / ') + ' · toplam hasar: ' + x.dmg;
+        }).join('<br>');
+      }, 250);
+    })();
+
+    function initBattle() {
+      drive.on = false;
+      const pad = document.getElementById('drv-pad');
+      if (pad) { pad.style.display = 'none'; document.getElementById('drv-btn').textContent = '🎮 Kendin sür'; }
+      battleUnits.forEach(u => battleScene.remove(u.rig.root));
+      battleUnits.length = 0;
+      while (planLines.children.length) planLines.remove(planLines.children[0]);
+      battlePhase = 'plan'; execTimer = 0; turnCount = 1; totalDmgDealt = 0; totalKills = 0;
+      document.getElementById('battle-end-modal').classList.add('hidden');
+      document.getElementById('bat-phase-label').textContent = 'PLANLAMA';
+
+      const blueIds = [state.selectedTankId, 'abrams', 'altay'];
+      const redIds  = ['t90m', 'leo2a7', 'drexM1'];
+
+      blueIds.forEach((id, i) => {
+        const def = TANK_DEFS.find(t => t.id === id) || TANK_DEFS[0];
+        const rig = buildTankRig(id);
+        const hpBar = createHealthBarSprite(def.name, 'blue');
+        hpBar.position.set(0, 6.2, 0);
+        rig.root.add(hpBar);
+        hpBar.userData.update(def.hp, def.hp);
+
+        const x = (i - 1) * 72;
+        const z = 240;
+        rig.root.position.set(x, 0, z);
+        rig.root.rotation.y = Math.PI;
+        battleScene.add(rig.root);
+        battleUnits.push({
+          team: 'blue', id, hp: def.hp, maxHp: def.hp, alive: true, rig, hpBar,
+          cannonCd: 0.4 + i * 0.25, mgCd: 0.12
+        });
+      });
+
+      redIds.forEach((id, i) => {
+        const def = TANK_DEFS.find(t => t.id === id) || TANK_DEFS[0];
+        const rig = buildTankRig(id);
+        const hpBar = createHealthBarSprite(def.name, 'red');
+        hpBar.position.set(0, 6.2, 0);
+        rig.root.add(hpBar);
+        hpBar.userData.update(def.hp, def.hp);
+
+        const x = (i - 1) * 72;
+        const z = -240;
+        rig.root.position.set(x, 0, z);
+        rig.root.rotation.y = 0;
+        battleScene.add(rig.root);
+        battleUnits.push({
+          team: 'red', id, hp: def.hp, maxHp: def.hp, alive: true, rig, hpBar,
+          cannonCd: 0.6 + i * 0.25, mgCd: 0.18
+        });
+      });
+      updateBattleHUD();
+    }
+
+    function updateBattleHUD() {
+      document.getElementById('bat-blue-alive').textContent = battleUnits.filter(u => u.team === 'blue' && u.alive).length;
+      document.getElementById('bat-red-alive').textContent = battleUnits.filter(u => u.team === 'red' && u.alive).length;
+    }
+
+    function showFloatingDmg(worldPos, dmg, color) {
+      const layer = document.getElementById('battle-fx-layer');
+      const v = worldPos.clone().project(battleCam);
+      if (v.z > 1) return;
+      const x = (v.x * 0.5 + 0.5) * layer.clientWidth;
+      const y = (-v.y * 0.5 + 0.5) * layer.clientHeight;
+      const el = document.createElement('div');
+      el.className = 'dmg-float';
+      el.style.left = x + 'px'; el.style.top = y + 'px';
+      el.style.color = color || '#fef08a';
+      el.textContent = '-' + dmg;
+      layer.appendChild(el);
+      setTimeout(() => el.remove(), 950);
+    }
+
+    function drawRadar() {
+      const cv = document.getElementById('radar-canvas');
+      if (!cv) return;
+      const ctx = cv.getContext('2d');
+      ctx.clearRect(0, 0, 112, 112);
+      ctx.fillStyle = '#090d16'; ctx.fillRect(0, 0, 112, 112);
+      ctx.strokeStyle = 'rgba(245,158,11,0.28)';
+      ctx.strokeRect(4, 4, 104, 104);
+      ctx.fillStyle = 'rgba(156,123,86,0.65)';
+      rockLayout.forEach(o => {
+        const rx = 56 + (o.x / MAP_HALF) * 50;
+        const ry = 56 + (o.z / MAP_HALF) * 50;
+        ctx.fillRect(rx - 3, ry - 3, 6, 6);
+      });
+      battleUnits.forEach(u => {
+        if (!u.alive) return;
+        const rx = 56 + (u.rig.root.position.x / MAP_HALF) * 50;
+        const ry = 56 + (u.rig.root.position.z / MAP_HALF) * 50;
+        ctx.fillStyle = u.team === 'blue' ? '#38bdf8' : '#fb7185';
+        ctx.beginPath(); ctx.arc(rx, ry, 3.6, 0, Math.PI * 2); ctx.fill();
+      });
+    }
+
+    // ==================== SEKME YÖNETİMİ & RESIZE ====================
+    function resizeRenderer() {
+      const hostId = state.tab === 'workshop' ? 'workshop-canvas-host'
+        : state.tab === 'battle' ? 'battle-canvas-host'
+        : 'garage-canvas-host';
+      const host = document.getElementById(hostId);
+      if (!host) return;
+      const w = Math.max(host.clientWidth, 1);
+      const h = Math.max(host.clientHeight, 100);
+      renderer.setSize(w, h, false);
+      studioCam.aspect = w / h; studioCam.updateProjectionMatrix();
+      battleCam.aspect = w / h; battleCam.updateProjectionMatrix();
+      if (renderer.domElement.parentElement !== host) host.appendChild(renderer.domElement);
+    }
+
+    function switchTabSafe(tab) {
+      try {
+        state.tab = tab;
+        document.querySelectorAll('[data-view]').forEach(el => {
+          el.classList.toggle('hidden', el.dataset.view !== tab);
+          el.classList.toggle('flex', el.dataset.view === tab);
+        });
+        ['garage', 'workshop', 'battle'].forEach(t => {
+          const btn = document.getElementById('tab-' + t);
+          if (!btn) return;
+          if (t === tab) {
+            btn.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold transition ' +
+              (t === 'battle' ? 'bg-emerald-500 text-slate-950 shadow' : 'bg-amber-500 text-slate-950 shadow');
+          } else {
+            btn.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-[11px] sm:text-xs font-extrabold transition bg-slate-800 text-slate-200 hover:bg-slate-700';
+          }
+        });
+        if (tab === 'battle' && battleUnits.length === 0) initBattle();
+        requestAnimationFrame(resizeRenderer);
+        placeWpn();
+      } catch (err) {
+        showErr('TAB:' + tab, err);
+      }
+    }
+
+    function updateHeaderAndInfo() {
+      const def = TANK_DEFS.find(t => t.id === state.selectedTankId) || TANK_DEFS[0];
+      document.getElementById('hdr-tank-sub').textContent = def.name + ' • ' + def.rarity;
+      document.getElementById('gar-tank-name').textContent = def.name;
+      const rarEl = document.getElementById('gar-tank-rarity');
+      rarEl.textContent = def.rarity;
+      rarEl.className = 'px-2 py-0.5 rounded-full text-[10px] font-black uppercase border ' + (RARITY_STYLES[def.rarity] || '');
+      document.getElementById('gar-tank-role').textContent = def.role;
+      document.getElementById('gar-stat-hp').textContent = def.hp;
+      document.getElementById('gar-stat-dmg').textContent = def.dmg;
+      document.getElementById('gar-stat-spd').textContent = def.speed + ' km/s';
+      document.getElementById('ws-tank-title').textContent = def.name + ' • Atölye (' + def.rwsName + ')';
+      renderGarageCards();
+      renderCamoButtons();
+      renderDetail(def);
+    }
+
+    function renderGarageCards() {
+      const wrap = document.getElementById('garage-cards'); wrap.innerHTML = '';
+      TANK_DEFS.filter(t => state.rarityFilter === 'all' || t.rarity === state.rarityFilter).forEach(t => {
+        const active = t.id === state.selectedTankId;
+        const btn = document.createElement('button'); btn.type = 'button';
+        btn.className = 'rounded-xl p-2 text-left border transition ' + (active
+          ? 'bg-amber-500/20 border-amber-400 shadow-lg'
+          : 'bg-slate-900/90 border-slate-700 hover:border-slate-500');
+        btn.innerHTML = `<div class="text-[11px] font-black text-white truncate">${t.name}</div>
+          <div class="text-[9px] font-bold text-slate-300">${t.rarity} • ${CAMO_PALETTES[TANK_CAMOS[t.id]].label}</div>`;
+        btn.addEventListener('click', () => { state.selectedTankId = t.id; rebuildShowcase(); });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function renderCamoButtons() {
+      const wrap = document.getElementById('ws-camo-grid'); wrap.innerHTML = '';
+      const activeCamo = TANK_CAMOS[state.selectedTankId] || 'carbon';
+      Object.keys(CAMO_PALETTES).forEach(k => {
+        const p = CAMO_PALETTES[k];
+        const btn = document.createElement('button'); btn.type = 'button';
+        btn.className = 'flex items-center gap-1.5 px-2 py-1.5 rounded-lg text-[10px] font-extrabold border transition ' +
+          (activeCamo === k ? 'bg-cyan-500/25 border-cyan-400 text-white' : 'bg-slate-900 border-slate-700 text-slate-300');
+        btn.innerHTML = `<span class="w-3 h-3 rounded-sm border border-white/40 shrink-0" style="background:${p.swatch}"></span><span class="truncate">${p.label}</span>`;
+        btn.addEventListener('click', () => {
+          TANK_CAMOS[state.selectedTankId] = k;
+          safeSetStorage('camo_' + state.selectedTankId, k);
+          rebuildShowcase();
+        });
+        wrap.appendChild(btn);
+      });
+    }
+
+    function cycleLedMode() {
+      const order = ['strobe', 'steady', 'off'];
+      state.ledMode = order[(order.indexOf(state.ledMode) + 1) % order.length];
+      const labels = { strobe: '⚡ Çakar', steady: '💡 Sabit', off: '⚫ Kapalı' };
+      const badgeLabels = { strobe: 'LED: Çakar', steady: 'LED: Sabit', off: 'LED: Kapalı' };
+      document.getElementById('global-led-btn').textContent = labels[state.ledMode];
+      document.getElementById('ws-led-btn').textContent = labels[state.ledMode];
+      document.getElementById('hdr-led-badge').textContent = badgeLabels[state.ledMode];
+    }
+
+    // ==================== KONTROLLER ====================
+    document.getElementById('tab-garage').addEventListener('click', () => switchTabSafe('garage'));
+    document.getElementById('tab-workshop').addEventListener('click', () => switchTabSafe('workshop'));
+    document.getElementById('tab-battle').addEventListener('click', () => switchTabSafe('battle'));
+    document.getElementById('gar-go-battle-btn').addEventListener('click', () => switchTabSafe('battle'));
+    document.getElementById('global-led-btn').addEventListener('click', cycleLedMode);
+    document.getElementById('ws-led-btn').addEventListener('click', cycleLedMode);
+    document.getElementById('mute-btn').addEventListener('click', (e) => {
+      state.muted = !state.muted;
+      e.target.textContent = state.muted ? '🔇' : '🔊';
+    });
+    document.getElementById('music-select').addEventListener('change', (e) => {
+      state.music = e.target.value; audio.setMusic(state.music);
+    });
+    document.getElementById('gar-engine-btn').addEventListener('click', () => audio.playEngine(state.selectedTankId));
+    document.getElementById('ws-engine-btn').addEventListener('click', () => audio.playEngine(state.selectedTankId));
+
+    document.querySelectorAll('.gar-filter').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.rarityFilter = btn.dataset.rarityFilter;
+        document.querySelectorAll('.gar-filter').forEach(b => {
+          b.className = b === btn
+            ? 'gar-filter px-2.5 py-1 rounded-lg text-[10px] font-bold bg-amber-500 text-slate-950'
+            : 'gar-filter px-2.5 py-1 rounded-lg text-[10px] font-bold bg-slate-800 text-slate-300';
+        });
+        renderGarageCards();
+      });
+    });
+
+    document.getElementById('ws-rotate-btn').addEventListener('click', () => { state.autoRotate = !state.autoRotate; });
+    document.getElementById('ws-explode-btn').addEventListener('click', () => {
+      state.exploded = !state.exploded; if (showcaseRig) showcaseRig.setExploded(state.exploded);
+    });
+    document.getElementById('ws-wire-btn').addEventListener('click', () => {
+      state.wireframe = !state.wireframe; rebuildShowcase();
+    });
+    document.getElementById('sl-metal').addEventListener('input', (e) => {
+      state.metalness = e.target.value / 100; document.getElementById('val-metal').textContent = '%' + e.target.value; rebuildShowcase();
+    });
+    document.getElementById('sl-dust').addEventListener('input', (e) => {
+      state.dust = e.target.value / 100; document.getElementById('val-dust').textContent = '%' + e.target.value; rebuildShowcase();
+    });
+    document.getElementById('sl-turret').addEventListener('input', (e) => {
+      state.turretAngleDeg = Number(e.target.value); document.getElementById('val-turret').textContent = e.target.value + '°';
+    });
+    document.getElementById('sl-rws').addEventListener('input', (e) => {
+      state.rwsAngleDeg = Number(e.target.value); document.getElementById('val-rws').textContent = e.target.value + '°';
+    });
+
+    function tone(type,f0,f1,dur,vol){if(state.muted)return;const c=audio.ensure();if(!c)return;const o=c.createOscillator(),g=c.createGain(),t=c.currentTime;
+      o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(vol,t+(f1>f0?dur*.9:.01));g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(c.destination);o.start(t);o.stop(t+dur+.02);}
+    function hiss(f0,f1,dur,vol){if(state.muted)return;const c=audio.ensure();if(!c||!audio.noiseBuffer)return;const n=c.createBufferSource(),f=c.createBiquadFilter(),g=c.createGain(),t=c.currentTime;
+      n.buffer=audio.noiseBuffer;n.loop=true;f.type='bandpass';f.frequency.setValueAtTime(f0,t);f.frequency.exponentialRampToValueAtTime(f1,t+dur);g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);n.connect(f);f.connect(g);g.connect(c.destination);n.start(t);n.stop(t+dur);}
+    function chargeShot(rig,fire,secs){
+      if(rig.charging)return;rig.charging=true;
+      tone('sawtooth',60,900,secs,.16);tone('sine',200,2400,secs,.12);
+      const orb=new THREE.Mesh(new THREE.SphereGeometry(.34,20,16),new THREE.MeshBasicMaterial({color:rig.tankId==='drex13'?0xc084fc:0x7ff6ff,transparent:true,opacity:.9,blending:THREE.AdditiveBlending}));
+      orb.position.z=rig.barrelLen+.2;rig.barrelGroup.add(orb);const t0=performance.now();
+      (function grow(){const k=(performance.now()-t0)/(secs*1000);
+        if(k<1){orb.scale.setScalar(.2+k*1.3+Math.random()*.15);requestAnimationFrame(grow);return;}
+        rig.barrelGroup.remove(orb);rig.charging=false;rig.cannonRecoil=1.2;
+        tone('square',1400,45,.55,.3);tone('sine',120,28,.9,.55);hiss(5000,150,.8,.45);state.cameraShake=.8;fire();})();
+    }
+    let ammo=18,reloading=false;
+    function ammoText(){const b=document.getElementById('wpn-msl');if(b)b.textContent=reloading?'⏳ Füze dolduruluyor…':'🚀 Füze salvosu '+ammo+'/18';}
+    function fxFlash(p,sc,r){const m=new THREE.Mesh(new THREE.SphereGeometry(1,12,10),new THREE.MeshBasicMaterial({color:0xffd28a,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false}));
+      m.position.copy(p);sc.add(m);const t0=performance.now();(function f(){const k=(performance.now()-t0)/260;m.scale.setScalar(.3+k*r);m.material.opacity=1-k;if(k<1)requestAnimationFrame(f);else{sc.remove(m);m.geometry.dispose();m.material.dispose();}})();}
+    function fxBoom(p,sc){const big=sc===battleScene?3:1;fxFlash(p,sc,4*big);
+      const ring=new THREE.Mesh(new THREE.RingGeometry(.8,1,32),new THREE.MeshBasicMaterial({color:0xffb347,transparent:true,side:THREE.DoubleSide,depthWrite:false}));ring.rotation.x=-Math.PI/2;ring.position.set(p.x,.3,p.z);sc.add(ring);
+      const bits=[];for(let i=0;i<14;i++){const d=new THREE.Mesh(new THREE.TetrahedronGeometry(.18*big),new THREE.MeshBasicMaterial({color:i%2?0x3f3a36:0xff7a1a}));d.position.copy(p);sc.add(d);bits.push([d,new THREE.Vector3(Math.random()-.5,Math.random(),Math.random()-.5).multiplyScalar(.5*big)]);}
+      const t0=performance.now();(function f(){const k=(performance.now()-t0)/700;ring.scale.setScalar(1+k*6*big);ring.material.opacity=1-k;bits.forEach(([d,v])=>{d.position.add(v);v.y-=.015*big;d.rotation.x+=.3;});
+        if(k<1)requestAnimationFrame(f);else{sc.remove(ring);bits.forEach(([d])=>sc.remove(d));}})();}
+    function launchMissile(rig,scene,unit,team,opt){
+      let mz=opt&&opt.mz;if(!mz){if(reloading||ammo<=0)return;const list=rig.rwsPivot.userData.muzzles;if(!list||!list.length)return;
+      mz=list[ammo%list.length];ammo--;}
+      if(ammo===0&&!reloading){reloading=true;setTimeout(()=>{ammo=18;reloading=false;tone('square',300,900,.12,.2);setTimeout(()=>tone('square',500,1200,.1,.2),160);ammoText();},6000);}
+      ammoText();
+      const a=mz.getWorldPosition(new THREE.Vector3()),dir=mz.getWorldDirection(new THREE.Vector3());
+      const end=unit?unit.rig.root.position.clone().add(new THREE.Vector3(0,1.5,0)):a.clone().addScaledVector(dir,9).setY(.2);
+      const mid=a.clone().addScaledVector(dir,unit?a.distanceTo(end)*.35:4);mid.y+=unit?14:3.5;mid.x+=Math.random()*2-1;
+      const curve=new THREE.QuadraticBezierCurve3(a,mid,end),m=new THREE.Group();
+      mk(m,CY(.07,.55,10),new THREE.MeshStandardMaterial({color:0xcbd5e1,metalness:.7,roughness:.3}),0,0,0,Math.PI/2);
+      mk(m,new THREE.ConeGeometry(.07,.2,10),new THREE.MeshBasicMaterial({color:0xef4444}),0,0,.37,Math.PI/2);
+      mk(m,BX(.26,.02,.12),new THREE.MeshBasicMaterial({color:0x334155}),0,0,-.24);mk(m,BX(.02,.26,.12),new THREE.MeshBasicMaterial({color:0x334155}),0,0,-.24);
+      mk(m,new THREE.ConeGeometry(.1,.45,8),new THREE.MeshBasicMaterial({color:0xffa230}),0,0,-.5,-Math.PI/2);
+      scene.add(m);fxFlash(a,scene,3);hiss(400,3500,.6,.3);tone('sawtooth',180,70,.35,.12);spawnFxBurst(a,0x94a3b8,6,3,scene);
+      const t0=performance.now(),life=unit?1300:900;let last=0;
+      (function fly(){const k=Math.min(1,(performance.now()-t0)/life),e=k*k*.6+k*.4,q=curve.getPoint(e);
+        m.position.copy(q);m.lookAt(q.clone().add(curve.getTangent(e)));
+        if(performance.now()-last>60){last=performance.now();spawnFxBurst(q,0x9ca3af,1,.8,scene);}
+        if(k<1){requestAnimationFrame(fly);return;}
+        scene.remove(m);fxBoom(end,scene);spawnFxBurst(end,0xf97316,18,8,scene);spawnFxBurst(end,0x374151,10,4,scene);tone('sine',110,30,.5,.4);hiss(1800,80,.6,.4);
+        hit(unit,opt?opt.dmg:45);if(unit&&team==='blue')totalDmgDealt+=opt?opt.dmg:45;return;
+      })();
+    }
+    function salvo(){
+      const bat=state.tab==='battle';const u=bat&&battleUnits.find(x=>x.id===state.selectedTankId&&x.team==='blue'&&x.alive);
+      const rig=bat?(u&&u.rig):showcaseRig;if(!rig)return;
+      for(let i=0;i<6;i++)setTimeout(()=>launchMissile(rig,bat?battleScene:studioScene,bat?battleUnits.find(x=>x.team==='red'&&x.alive):null,'blue'),i*140);
+    }
+    function makeDrones(root){
+      const cols=[0x3b82f6,0xef4444,0x22d3ee,0x22c55e];
+      const list=cols.map((c,i)=>{const d=new THREE.Group(),m=new THREE.MeshStandardMaterial({color:0x2a2d3a,metalness:.9,roughness:.25,flatShading:true}),
+v=new THREE.MeshBasicMaterial({color:0xb45cff}),k=new THREE.MeshBasicMaterial({color:c});d.userData.rotors=[];
+mk(d,new THREE.OctahedronGeometry(.34),m,0,0,0).scale.set(1,.55,1.5);mk(d,new THREE.OctahedronGeometry(.2),m,0,.14,-.1).scale.set(1,.6,1.6);
+mk(d,new THREE.TorusGeometry(.11,.028,8,6),m,0,0,.47);mk(d,new THREE.SphereGeometry(.08,16,12),k,0,0,.47);
+[-1,1].forEach(e=>{mk(d,BX(.5,.035,.2),m,e*.4,.02,.02,0,e*.45);mk(d,BX(.3,.012,.03),v,e*.38,.045,.09,0,e*.45);mk(d,BX(.03,.22,.18),m,e*.17,.14,-.46,0,0,-e*.5);
+[.3,-.34].forEach(z=>{const x=e*.66;mk(d,new THREE.TorusGeometry(.2,.045,8,24),m,x,.03,z,Math.PI/2);mk(d,new THREE.TorusGeometry(.2,.012,6,24),v,x,.08,z,Math.PI/2);
+const r=new THREE.Group();r.position.set(x,.04,z);d.add(r);[0,1,2].forEach(n=>mk(r,BX(.34,.008,.035),k,0,0,0,0,n*Math.PI/3));d.userData.rotors.push(r);});
+if(i===0){mk(d,CY(.04,.5,8),m,e*.18,-.16,.3,Math.PI/2);mk(d,CY(.025,.04,8),k,e*.18,-.16,.57,Math.PI/2);}
+if(i===1)[-.06,.06].forEach(y=>{mk(d,CY(.05,.36,8),m,e*.3,-.14+y,.1,Math.PI/2);mk(d,new THREE.ConeGeometry(.035,.1,8),k,e*.3,-.14+y,.33,Math.PI/2);});});
+if(i===2){mk(d,new THREE.TorusGeometry(.26,.025,8,6),k,0,-.22,0,Math.PI/2);mk(d,new THREE.IcosahedronGeometry(.1),k,0,-.22,0);}
+if(i===3){mk(d,BX(.3,.02,.09),k,0,.27,-.1);mk(d,BX(.09,.02,.3),k,0,.27,-.1);}
+d.scale.setScalar(1.15);root.add(d);return d;});
+let seen=false;(function hover(){if(root.parent)seen=true;else if(seen)return;const t=performance.now()/1000;
+        list.forEach((d,i)=>{d.position.set((i%2?1:-1)*2.5,3.9+Math.sin(t*2+i*1.7)*.18,i<2?1.4:-2);d.userData.rotors.forEach(r=>r.rotation.y=t*40);});requestAnimationFrame(hover);})();
+      return list;
+    }
+    const DR=[{n:'Striker',cd:5},{n:'Hunter',cd:12},{n:'Kalkan',cd:20},{n:'Onarım',cd:25}],ready=new WeakMap();
+    function absorb(u,dmg){
+      if(u.id!=='drex13')return dmg;const now=performance.now();
+      if(now<u.defEnd)dmg=Math.round(dmg*.6);
+if(u.shield>0&&now<u.shieldEnd){const a=Math.min(u.shield,dmg);u.shield-=a;dmg-=a;}
+      if(u.armor===undefined)u.armor=600;const b=Math.min(u.armor,Math.round(dmg*.5));u.armor-=b;dmg-=b;
+      if(dmg>0&&Math.random()<.08){const i=Math.floor(Math.random()*4),d=u.rig.drones[i];if(d.visible){d.visible=false;spawnFxBurst(d.getWorldPosition(new THREE.Vector3()),0xf97316,12,5,battleScene);setTimeout(()=>d.visible=true,15000);}}
+      return dmg;
+    }
+    function hit(u,dmg){if(!u||!u.alive)return;if(performance.now()<u.lockEnd)dmg=Math.round(dmg*1.25);u.hp-=absorb(u,dmg);u.hpBar.userData.update(u.hp,u.maxHp);
+      if(u.hp<=0){u.alive=false;u.rig.root.visible=false;if(u.team==='red')totalKills++;}updateBattleHUD();}
+    function useDrone(i,rig,unit){
+      const d=rig&&rig.drones&&rig.drones[i];if(!d||!d.visible)return;
+      let cds=ready.get(rig);if(!cds)ready.set(rig,cds=[0,0,0,0]);const now=performance.now();if(now<cds[i])return;
+      const scene=unit?battleScene:studioScene,team=unit?unit.team:'blue';
+      const foes=unit?battleUnits.filter(x=>x.team!==team&&x.alive).sort((a,b)=>a.hp-b.hp):[];
+      if(unit&&i<2&&!foes.length)return;cds[i]=now+DR[i].cd*1000;
+      const from=()=>d.getWorldPosition(new THREE.Vector3());
+      if(i===0){for(let k=0;k<6;k++)setTimeout(()=>{const a=from(),end=foes[0]?foes[0].rig.root.position.clone().setY(1.5):rig.root.localToWorld(new THREE.Vector3(k%2,.3,9));
+          const beam=new THREE.Mesh(CY(.06,a.distanceTo(end),8),new THREE.MeshBasicMaterial({color:k%2?0x60a5fa:0xc084fc,blending:THREE.AdditiveBlending,transparent:true}));
+          beam.position.copy(a).lerp(end,.5);beam.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),end.clone().sub(a).normalize());scene.add(beam);setTimeout(()=>scene.remove(beam),90);
+          spawnFxBurst(end,0x93c5fd,7,5,scene);tone('square',1800,220,.11,.14);if(k%2===0&&team)hit(foes[0],60);},k*130);}
+      if(i===1){const o=new THREE.Object3D();d.add(o);for(let k=0;k<4;k++)setTimeout(()=>launchMissile(rig,scene,foes[0]||null,team,{mz:o,dmg:140}),k*220);}
+      if(i===2){const dome=new THREE.Mesh(new THREE.IcosahedronGeometry(5,2),new THREE.MeshBasicMaterial({color:0x38bdf8,transparent:true,opacity:.16,depthWrite:false,blending:THREE.AdditiveBlending}));
+        dome.add(new THREE.LineSegments(new THREE.WireframeGeometry(dome.geometry),new THREE.LineBasicMaterial({color:0x7dd3fc,transparent:true,opacity:.55})));
+        rig.root.add(dome);if(unit){unit.shield=350;unit.shieldEnd=now+8000;}tone('triangle',150,900,.9,.25);setTimeout(()=>{rig.root.remove(dome);tone('triangle',700,100,.4,.15);},8000);}
+      if(i===3){for(let k=0;k<6;k++)setTimeout(()=>{const a=rig.root.getWorldPosition(new THREE.Vector3());a.y+=2.5;spawnFxBurst(a,0x4ade80,16,3,scene);spawnFxBurst(from(),0x4ade80,5,2,scene);
+          tone('sine',520+k*90,780+k*90,.3,.12);if(unit&&unit.alive){unit.hp=Math.min(unit.maxHp,unit.hp+20);unit.armor=Math.min(600,(unit.armor??600)+8);unit.hpBar.userData.update(unit.hp,unit.maxHp);updateBattleHUD();}},k*1000);}
+    }
+    function myDrex(){if(state.tab!=='battle')return [showcaseRig,null];const u=battleUnits.find(x=>x.id==='drex13'&&x.team==='blue'&&x.alive);return [u&&u.rig,u];}
+    setInterval(()=>{if(state.tab!=='battle')return;battleUnits.forEach(u=>{if(u.id!=='drex13'||!u.alive||state.selectedAbility===null&&u.team==='none')return;
+      if(document.getElementById('bat-phase-label').textContent==='PLANLAMA'&&!drive.keys.x)return;
+      useDrone(0,u.rig,u);useDrone(1,u.rig,u);if(u.hp<u.maxHp*.75)useDrone(2,u.rig,u);if(u.hp<u.maxHp*.6)useDrone(3,u.rig,u);});},1000);
+    const dbar=document.createElement('div');dbar.style.cssText='display:grid;grid-template-columns:1fr 1fr 1fr;gap:4px';
+    ['⚡ Striker','🚀 Hunter','🛡 Kalkan','✚ Onarım','⚔ Toplu saldırı','🐝 Sürü','🎯 Avcı kilidi','🧬 Nanobot','🛰 Oto savunma'].forEach((t,i)=>{const b=document.createElement('button');b.type='button';b.textContent=t;b.className='px-2 py-1.5 rounded-lg text-[10px] font-black bg-purple-700 text-white';
+      b.onclick=()=>{const [r,u]=myDrex();if(i>4){ability(i,r,u);return;}(i===4?[0,1]:[i]).forEach(k=>useDrone(k,r,u));};dbar.appendChild(b);});
+    const abCd={};
+function ability(i,rig,u){
+if(!rig)return;const now=performance.now();if(now<(abCd[i]||0))return;abCd[i]=now+[0,0,0,0,0,30,15,30,20][i]*1000;
+const sc=u?battleScene:studioScene,pos=()=>rig.root.getWorldPosition(new THREE.Vector3()).setY(2.5);
+const foe=()=>u?battleUnits.filter(x=>x.team!==u.team&&x.alive).sort((a,b)=>a.hp-b.hp)[0]:null;
+if(i===5){[0,1,2,3].forEach(k=>setTimeout(()=>useDrone(k,rig,u),k*250));tone('sawtooth',200,900,.7,.18);}
+if(i===6){const f=foe(),m=new THREE.Mesh(new THREE.TorusGeometry(1.8,.09,8,4),new THREE.MeshBasicMaterial({color:0xff2244,depthTest:false}));
+if(f){f.lockEnd=now+8000;f.rig.root.add(m);m.position.y=3.5;}else{rig.root.add(m);m.position.set(0,2,8);}
+[0,150,300].forEach(t=>setTimeout(()=>tone('square',1400,1400,.07,.15),t));
+(function spin(){if(performance.now()>now+8000){m.parent&&m.parent.remove(m);return;}m.rotation.z+=.06;requestAnimationFrame(spin);})();}
+if(i===7){for(let k=0;k<12;k++)setTimeout(()=>{const p=pos();p.x+=Math.cos(k)*2.2;p.z+=Math.sin(k)*2.2;spawnFxBurst(p,0x34d399,10,2,sc);tone('sine',700+k*60,900+k*60,.12,.08);
+if(u&&u.alive){u.hp=Math.min(u.maxHp,u.hp+10);u.hpBar.userData.update(u.hp,u.maxHp);updateBattleHUD();}},k*330);}
+if(i===8){if(u)u.defEnd=now+8000;for(let k=0;k<20;k++)setTimeout(()=>{const a=pos(),f=foe();
+const e=f?f.rig.root.position.clone().setY(1.5):a.clone().add(new THREE.Vector3(Math.cos(k*2)*7,Math.random()*3,Math.sin(k*2)*7));
+spawnTracer(a,e.clone().sub(a).normalize(),40,1,.1,0x22d3ee,false,sc);spawnFxBurst(a,0x22d3ee,3,3,sc);tone('square',2200,600,.05,.08);if(f&&k%4===0)hit(f,12);},k*400);}
+}
+const LV=[[4800,800],[5000,840],[5200,880],[5400,930],[5600,980]];let level=1;
+    const wpn=document.createElement('div');wpn.style.cssText='position:absolute;right:8px;bottom:56px;z-index:36;display:flex;flex-direction:column;gap:6px';
+    wpn.innerHTML='<button id="wpn-en" type="button" class="px-3 py-2 rounded-xl text-[11px] font-black bg-cyan-400 text-slate-950">⚡ Enerji topu</button><button id="wpn-msl" type="button" class="px-3 py-2 rounded-xl text-[11px] font-black bg-rose-600 text-white"></button>';
+    function placeWpn(){const host=document.getElementById(state.tab==='battle'?'battle-canvas-host':state.tab==='workshop'?'workshop-canvas-host':'garage-canvas-host');
+      host.appendChild(wpn);const x=state.selectedTankId==='drex13';wpn.style.display=(state.tab==='battle'||x||state.selectedTankId==='indom')?'flex':'none';
+      wpn.appendChild(dbar);dbar.style.display=x?'grid':'none';wpn.querySelector('#wpn-msl').style.display=x?'none':'';
+      wpn.querySelector('#wpn-en').style.display=state.tab==='battle'?'none':'';ammoText();}
+    wpn.querySelector('#wpn-msl').onclick=salvo;
+const AM={HE:0xff8a20,EMP:0x38bdf8,PLASMA:0xc084fc,THERMAL:0xff3b1f,SMART:0x4ade80},FL=[600,650,700,800,900];
+let mt='HE',shells=40,fCd=0,fLv=0,open=false;const abT={};
+const fbar=document.createElement('div');fbar.style.cssText='display:none;grid-template-columns:1fr 1fr 1fr;gap:4px';
+const info=document.createElement('div');info.style.cssText='grid-column:span 3;color:#fff;font:700 10px sans-serif;text-align:center';
+function fInfo(){info.textContent=mt+' • Mermi '+shells+'/40';}
+function fBtn(t,fn){const b=document.createElement('button');b.type='button';b.textContent=t;b.className='px-2 py-1.5 rounded-lg text-[10px] font-black bg-slate-800 text-white';b.onclick=fn;fbar.appendChild(b);}
+function myF(){if(state.tab!=='battle')return [showcaseRig,null];const u=battleUnits.find(x=>x.id==='firtina'&&x.team==='blue'&&x.alive);return [u&&u.rig,u];}
+Object.keys(AM).forEach(k=>fBtn(k,()=>{mt=k;fInfo();tone('square',600,900,.08,.1);}));
+function volleyF(key,n,o){const [r,u]=myF(),now=performance.now();if(!r||now<(abT[key]||0))return;abT[key]=now+20000;for(let k=0;k<n;k++)setTimeout(()=>obus(r,u,null,Object.assign({free:true},o)),k*700);}
+fBtn('🌧 Yağmur',()=>volleyF('r',5,{spread:5}));fBtn('🎯 Hassas',()=>volleyF('p',1,{mult:1.5,type:'SMART'}));fBtn('💣 Alan',()=>volleyF('a',3,{spread:12,rad:18}));
+fBtn('⚡ EMP darbesi',()=>volleyF('e',1,{type:'EMP',rad:18}));fBtn('🔮 Plazma',()=>volleyF('z',1,{type:'PLASMA',mult:1.2}));fbar.appendChild(info);fInfo();
+function fDetail(d,def){const x=document.createElement('div');x.className='rounded-lg bg-slate-900 px-2 py-1';x.textContent='155 mm • Zırh 600 • Kritik 900 • Alan 450 / 12 m • 4 sn • 40 mermi • -5°/+65°';d.appendChild(x);
+const b=document.createElement('button');b.type='button';b.className='w-full py-2 rounded-lg bg-purple-600 font-black';b.textContent='Seviye '+(fLv+1)+(fLv<4?' • Yükselt':' • En üst');b.onclick=()=>{if(fLv<4){def.dmg=FL[++fLv];updateHeaderAndInfo();}};d.appendChild(b);}
+function obus(rig,unit,target,o){o=o||{};const now=performance.now();if(!rig)return;
+if(!o.free){if(now<fCd)return;fCd=now+4000;}
+if(shells<=0)return;shells--;fInfo();if(!shells)setTimeout(()=>{shells=40;fInfo();tone('square',300,900,.2,.2);},8000);
+const type=o.type||mt,col=AM[type],sc=unit?battleScene:studioScene,B=rig.barrelGroup;
+if(!target&&unit)target=battleUnits.filter(x=>x.team!==unit.team&&x.alive).sort((a,b)=>a.hp-b.hp)[0];
+B.rotation.x=-.32;rig.root.updateMatrixWorld(true);
+const a=B.localToWorld(new THREE.Vector3(0,0,rig.barrelLen)),dir=new THREE.Vector3(0,0,1).applyQuaternion(B.getWorldQuaternion(new THREE.Quaternion()));
+const end=target?target.rig.root.position.clone():a.clone().addScaledVector(new THREE.Vector3(dir.x,0,dir.z).normalize(),14).setY(.3);
+const sp=o.spread||0;end.x+=(Math.random()-.5)*sp;end.z+=(Math.random()-.5)*sp;
+spawnFxBurst(a,0xffffff,14,5,sc);spawnFxBurst(a,0xffa020,35,12,sc);spawnFxBurst(a,0x6b7280,30,4,sc);[200,420].forEach(t=>setTimeout(()=>spawnFxBurst(a,0x9ca3af,14,2,sc),t));
+tone('sawtooth',140,28,.8,.5);hiss(3000,60,.9,.5);setTimeout(()=>tone('square',220,70,.15,.2),250);
+setTimeout(()=>{tone('square',500,250,.08,.15);},1800);setTimeout(()=>tone('square',800,400,.1,.15),2300);
+const t0=now;(function kick(){const t=(performance.now()-t0)/900,k=t<.1?t*10:Math.max(0,1-(t-.1)/.9);B.position.z=rig.baseZ-k*.8;rig.root.rotation.x=-k*.025;
+if(t>1)B.rotation.x=Math.min(-.06,-.32+(t-1)*.5);if(t<1.55)requestAnimationFrame(kick);})();
+const mid=a.clone().lerp(end,.5);mid.y+=unit?30:7;const c=new THREE.QuadraticBezierCurve3(a,mid,end);
+const m=new THREE.Mesh(new THREE.SphereGeometry(.2,10,8),new THREE.MeshBasicMaterial({color:col}));m.scale.z=2.5;sc.add(m);hiss(900,2800,1,.12);let last=0;
+(function fly(){const k=Math.min(1,(performance.now()-t0)/1400);m.position.copy(c.getPoint(k));m.lookAt(c.getPoint(Math.min(1,k+.02)));
+if(performance.now()-last>40){last=performance.now();spawnFxBurst(m.position.clone(),col,2,.6,sc);}
+if(k<1){requestAnimationFrame(fly);return;}
+sc.remove(m);const big=type==='THERMAL'?1.6:1;spawnFxBurst(end,col,45*big,14*big,sc);spawnFxBurst(end,0xffd27a,20,8,sc);spawnFxBurst(end,0x374151,35,6,sc);tone('sine',90,22,1,.5);hiss(1200,40,1.1,.45);
+const ring=new THREE.Mesh(new THREE.TorusGeometry(1,.08,6,32),new THREE.MeshBasicMaterial({color:col,transparent:true}));ring.rotation.x=Math.PI/2;ring.position.copy(end);ring.position.y+=.3;sc.add(ring);
+const r0=performance.now(),R=(o.rad||12)*big;(function grow(){const g=(performance.now()-r0)/600;ring.scale.setScalar(1+g*(unit?R:4));ring.material.opacity=1-g;if(g<1)requestAnimationFrame(grow);else sc.remove(ring);})();
+if(!unit)return;battleUnits.filter(x=>x.team!==unit.team&&x.alive).forEach(x=>{const dist=x.rig.root.position.distanceTo(end);if(dist>R)return;
+let dmg=dist<3?(Math.random()<.15?900:FL[fLv]):450;dmg=Math.round(dmg*(o.mult||1));if(type==='EMP'){x.cannonCd=Math.max(x.cannonCd,5);dmg=Math.round(dmg*.5);}
+hit(x,dmg);if(unit.team==='blue')totalDmgDealt+=dmg;showFloatingDmg(x.rig.root.position.clone().add(new THREE.Vector3(0,7.5,0)),dmg,'#fde047');});})();}
+const tog=document.createElement('button');tog.type='button';tog.className='px-3 py-2 rounded-xl text-[11px] font-black bg-slate-800 text-white';
+tog.onclick=()=>{open=!open;placeWpn();};
+const basePlace=placeWpn;placeWpn=function(){basePlace();const f=state.selectedTankId==='firtina',x=state.selectedTankId==='drex13',en=wpn.querySelector('#wpn-en');
+wpn.style.bottom='8px';wpn.style.maxWidth='260px';wpn.style.maxHeight='60%';wpn.style.overflowY='auto';
+wpn.appendChild(tog);wpn.appendChild(fbar);tog.textContent=open?'✕ Kapat':'⚙ Yetenekler';tog.style.display=(f||x)?'':'none';
+dbar.style.display=x&&open?'grid':'none';fbar.style.display=f&&open?'grid':'none';
+en.textContent=f?'💥 155 mm ateş':'⚡ Enerji topu';if(f){wpn.style.display='flex';en.style.display='';wpn.querySelector('#wpn-msl').style.display='none';}};
+wpn.querySelector('#wpn-en').onclick=()=>{if(state.selectedTankId!=='firtina'){fireShowcaseCannon();return;}const [r,u]=myF();obus(r,u);};
+function buildFirtina(camo){
+const G=()=>new THREE.Group(),root=G(),H=G(),T=G(),B=G(),L=G(),Rt=G(),S=G(),P=G();
+const M=(c,me,ro)=>new THREE.MeshStandardMaterial({color:c,metalness:me,roughness:ro,envMapIntensity:1.4,wireframe:state.wireframe});
+const body=M(camo==='carbon'?0x2a3042:(CAMO_PALETTES[camo]||{base:0x2a3042}).base,.75,.38),dark=M(0x1b1f2b,.8,.42),black=M(0x0a0b0e,.4,.8),steel=M(0x657087,.95,.28);
+const blue=applyLedStyle(new THREE.MeshStandardMaterial({color:0x38bdf8,emissive:0x0ea5e9,emissiveIntensity:2}),0x0ea5e9,false,0);
+const vio=new THREE.MeshStandardMaterial({color:0xa855f7,emissive:0x9333ea,emissiveIntensity:2}),red=new THREE.MeshStandardMaterial({color:0xff2233,emissive:0xff1122,emissiveIntensity:2});
+const plate=(tex,w,h,g,x,y,z,e)=>mk(g,new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:tex}),x,y,z,0,e*Math.PI/2);
+const cv=document.createElement('canvas');cv.width=512;cv.height=96;const cx=cv.getContext('2d');cx.fillStyle='#141824';cx.fillRect(0,0,512,96);cx.fillStyle='#fff';cx.font='italic 900 54px sans-serif';cx.textAlign='center';cx.fillText('FIRTINA GEN 5',256,68);
+const name=new THREE.CanvasTexture(cv),flag=makeRealFlagTexture('tr');
+mk(H,prof([[-3.5,.65],[2.7,.65],[3.5,1.1],[2,1.75],[-3.5,1.75]],2.3),body,0,0,0);
+[-1,1].forEach(e=>{const x=e*1.65,tr=e<0?L:Rt;
+for(let i=0;i<9;i++){const z=2.5-i*.66;mk(tr,CY(.31,.5),black,x,.45,z,0,0,Math.PI/2);mk(tr,CY(.22,.56),steel,x,.45,z,0,0,Math.PI/2);mk(tr,CY(.11,.62,6),dark,x,.45,z,0,0,Math.PI/2);}
+const path=new THREE.CatmullRomCurve3([[.07,-2.9],[.07,2.7],[.4,3.25],[.9,3.3],[.95,2.8],[.9,-3.1],[.75,-3.45],[.35,-3.4]].map(p=>new THREE.Vector3(x,p[0],p[1])),true,'catmullrom',.2);
+for(let i=0;i<96;i++){const p=path.getPointAt(i/96),t=path.getTangentAt(i/96);mk(tr,BX(.74,.09,.14),black,p.x,p.y,p.z,-Math.atan2(t.y,t.z));}
+mk(S,prof([[-3.6,1.02],[2.9,1.02],[3.55,1.2],[2.4,1.72],[-3.6,1.88]],.75),body,x,0,0);
+[-2.8,-1.75,1.2,2.1].forEach(z=>{mk(S,BX(.1,.42,.85),dark,e*2.06,1.42,z);mk(S,BX(.04,.07,.5),blue,e*2.12,1.52,z);});
+[-.12,.12].forEach(o=>mk(S,BX(.05,.4,.07),vio,e*2.08,1.38,-1.1+o));plate(name,1.6,.3,S,e*2.09,1.4,.25,e);
+mk(H,BX(.5,.14,.09),blue,x,1.3,3.38);mk(H,BX(.55,.14,.09),red,x,1.5,-3.66);mk(H,BX(.09,.5,.08),blue,e*.8,1.05,3.2,0,0,e*.3);
+mk(H,BX(.7,.18,1.1),dark,e*1.55,1.9,1.5);
+mk(T,BX(.45,.8,2.3),dark,e*1.45,.5,-.3);mk(T,BX(.08,.09,1.2),blue,e*1.7,.82,-.2);plate(flag,.68,.43,T,e*1.685,.48,.35,e);
+for(let k=0;k<5;k++)mk(T,BX(.05,.45,.07),black,e*1.69,.45,-.6-k*.17);
+mk(T,BX(.4,.3,.45),dark,e*.9,1.2,-1.2);mk(T,BX(.24,.09,.04),blue,e*.9,1.23,-.96);mk(T,CY(.012,1.4,6),steel,e*1.2,1.8,-1.6);
+mk(T,BX(.5,.5,.3),body,e*.85,.5,1.35);mk(T,BX(.3,.07,.04),blue,e*.85,.6,1.52);});
+mk(T,prof([[-2.1,0],[1.2,0],[1.55,.35],[.9,1.05],[-1.7,1.05],[-2.1,.75]],2.5),body,0,0,0);
+mk(T,CY(.6,.14,8),dark,0,1.14,-.6);mk(T,new THREE.TorusGeometry(.4,.06,8,8),steel,0,1.23,-.6,Math.PI/2);mk(T,BX(1.4,.5,.12),dark,0,.5,-2.18);mk(T,BX(.9,.07,.04),blue,0,.7,-2.26);
+mk(H,BX(1.1,.5,.14),dark,0,1.05,3.12);for(let k=0;k<5;k++)mk(H,BX(1,.04,.06),steel,0,.9+k*.12,-3.57);
+mk(B,BX(.95,.75,.8),dark,0,0,.3);mk(B,CY(.3,2.2,16),body,0,0,1.7,Math.PI/2);mk(B,CY(.23,3,16),dark,0,0,4.1,Math.PI/2);mk(B,CY(.3,.6,16),body,0,0,3.4,Math.PI/2);
+[1,2.7,3.75,5].forEach(z=>mk(B,new THREE.TorusGeometry(z<3?.32:.27,.05,8,24),blue,0,0,z));
+mk(B,CY(.36,.75,8),dark,0,0,5.65,Math.PI/2);[-1,1].forEach(e=>[5.45,5.8].forEach(z=>mk(B,BX(.06,.24,.18),black,e*.34,0,z)));
+mk(B,new THREE.TorusGeometry(.27,.05,8,8),blue,0,0,6.03);mk(B,new THREE.CircleGeometry(.2,16),black,0,0,6.04);
+B.position.set(0,.55,1.2);B.rotation.x=-.06;T.position.set(0,1.8,-.7);T.add(B,P);P.userData={muzzles:[],barrels:[],nextBarrel:0,guns:null};
+mk(T,CY(.09,.16,10),dark,-.95,1.12,-1.75);mk(T,CY(.025,2.6,8),steel,-.95,2.4,-1.75);mk(T,new THREE.SphereGeometry(.06,10,8),red,-.95,3.72,-1.75);
+const fg=new THREE.PlaneGeometry(1.2,.8);fg.translate(.6,0,0);fg.rotateY(Math.PI/2);
+const flagMesh=new THREE.Mesh(fg,new THREE.MeshBasicMaterial({map:flag,side:THREE.DoubleSide}));flagMesh.position.set(-.95,3.22,-1.75);T.add(flagMesh);root.add(H,L,Rt,S,T);
+return {root,hullGroup:H,turretGroup:T,barrelGroup:B,rwsPivot:P,leftTrackGroup:L,rightTrackGroup:Rt,skirtGroup:S,flagMesh,barrelLen:6.05,cannonRecoil:0,baseZ:1.2,tankId:'firtina',drones:null,
+setExploded(on){T.position.y=on?3.2:1.8;L.position.x=on?-.9:0;Rt.position.x=on?.9:0;S.position.y=on?.7:0;}};}wpn.querySelector('#wpn-en').onclick=()=>fireShowcaseCannon();
+    function renderDetail(def){
+      let d=document.getElementById('gar-detail');
+      if(!d){d=document.createElement('div');d.id='gar-detail';d.className='text-[10px] space-y-1';document.getElementById('garage-cards').parentNode.appendChild(d);}
+      const bar=(n,v,max)=>`<div class="flex items-center gap-2"><span class="w-16 text-slate-400">${n}</span><div class="flex-1 h-1.5 rounded bg-slate-800"><div class="h-full rounded bg-cyan-400" style="width:${Math.min(100,v/max*100)}%"></div></div><b class="w-9 text-right">${v}</b></div>`;
+      const list=def.id==='drex13'?[['Zırh','600'],['Füze kapasitesi','16'],['13A Striker','Çift plazma, 3 × 60 hasar, 5 sn'],['13B Hunter','4 güdümlü füze × 140, 12 sn'],['13C Guardian','350 kalkan, 8 m, 8 sn aktif, 20 sn'],['13D Medic','120 can + 50 enerji, 6 sn, 25 sn'],['Yetenekler','Drone Sürüsü, Birleşik Saldırı, Enerji Kubbesi, Nanobot Onarımı, Avcı Kilidi, Otomatik Savunma']]:def.id==='indom'?[['Ana top','Büyük kalibreli enerji topu, 1 sn şarj'],['Füzeler','Sağ ve sol çok namlulu pod, 18 mühimmat, 6 sn dolum'],['Sensör','Taret üstü hedef algılama'],['Savunma','Yakın tehdit algılayıcıları'],['Zırh','Ağır ön gövde, güçlendirilmiş yan plakalar'],['Arka','Motor ve soğutma bölmesi'],['Yürüyüş','Geniş çift palet, yanda 7 tekerlek'],['Taret','360° dönüş, alçak profil'],['Mürettebat','2-3 kişi']]:[['Silah',def.rwsName],['Sınıf',def.role]];
+      d.innerHTML=bar('Can',def.hp,5600)+bar('Hasar',def.dmg,980)+bar('Hız',def.speed,90)+list.map(([k,v])=>`<div class="rounded-lg bg-slate-900 border border-slate-800 px-2 py-1"><b class="text-cyan-300">${k}:</b> ${v}</div>`).join('');
+      if(def.id==='firtina')fDetail(d,def);if(def.spec)specDetail(d,def);infoDetail(d,def);
+if(def.id==='drex13'){const b=document.createElement('button');b.type='button';b.className='w-full py-2 rounded-lg bg-purple-600 font-black';
+        b.textContent=level<5?'Seviye '+level+' • Yükselt':'Seviye 5 • En üst';b.onclick=()=>{if(level<5){level++;[def.hp,def.dmg]=LV[level-1];tone('triangle',300,1200,.4,.2);updateHeaderAndInfo();}};d.prepend(b);}
+      placeWpn();
+    }
+    function fireShowcaseCannon() {
+ if (state.selectedTankId === 'firtina') { if(showcaseRig) obus(showcaseRig, null); return; }
+      if (!showcaseRig) return;
+      if (showcaseRig.wheels) { if (PX.cool > 0) return; PX.cool = (state.selectedTankId === 'tx1' ? 4.5 : 5) * (PX.fast > 0 ? 0.5 : 1); showcaseRig.root.updateMatrixWorld(true); }
+      if (state.selectedTankId === 'indom' || state.selectedTankId === 'drex13') { const col = state.selectedTankId === 'drex13' ? 0xc084fc : 0x00e5ff; const r = showcaseRig; chargeShot(r, () => {
+        const m = r.barrelGroup.localToWorld(new THREE.Vector3(0, 0, r.barrelLen + .25));
+        const d = new THREE.Vector3(0, 0, 1).applyQuaternion(r.barrelGroup.getWorldQuaternion(new THREE.Quaternion()));
+        spawnTracer(m, d, 48, 4.5, 0.38, col, true, studioScene); spawnFxBurst(m, col, 30, 11, studioScene); spawnFxBurst(m, 0xffffff, 12, 5, studioScene); tone('sawtooth',320,35,.55,.35); hiss(2500,90,.5,.35); }, 1.1); return; }
+      showcaseRig.cannonRecoil = 0.92;
+      audio.playCannon(state.selectedTankId);
+      const muzzle = new THREE.Vector3(0, 0.08, showcaseRig.barrelLen + 0.25);
+      showcaseRig.barrelGroup.localToWorld(muzzle);
+      const dir = new THREE.Vector3(0, 0, 1).applyQuaternion(showcaseRig.barrelGroup.getWorldQuaternion(new THREE.Quaternion())).normalize();
+      const cColor = (state.selectedTankId === 'drex07' || state.selectedTankId === 'drexn' || state.selectedTankId === 'indom') ? 0x00e5ff : state.selectedTankId === 'drexM1' ? 0xff1133 : 0xf97316;
+      spawnTracer(muzzle, dir, 62, 2.5, 0.15, cColor, true, studioScene);
+      spawnFxBurst(muzzle, 0xf97316, 14, 10, studioScene);
+      spawnFxBurst(muzzle, 0x94a3b8, 10, 5.5, studioScene);
+      if (showcaseRig.wheels) muzzleFx(muzzle, dir);
+    }
+
+    document.getElementById('ws-cannon-btn').addEventListener('click', fireShowcaseCannon);
+    document.getElementById('ws-mg-btn').addEventListener('click', () => {
+      if (!showcaseRig) return;
+      for (let i = 0; i < 6; i++) setTimeout(() => { if (showcaseRig) fireRWSRound(showcaseRig.rwsPivot, state.selectedTankId, studioScene); }, i * 85);
+    });
+    document.getElementById('ws-combo-btn').addEventListener('click', () => {
+      if (!showcaseRig) return;
+      fireShowcaseCannon();
+      for (let i = 0; i < 8; i++) setTimeout(() => { if (showcaseRig) fireRWSRound(showcaseRig.rwsPivot, state.selectedTankId, studioScene); }, i * 82);
+    });
+    document.getElementById('ws-combo2-btn').addEventListener('click', () => {
+      if (!showcaseRig) return;
+      fireShowcaseCannon();
+      setTimeout(() => { if (showcaseRig) fireShowcaseCannon(); }, 420);
+      for (let i = 0; i < 16; i++) setTimeout(() => { if (showcaseRig) fireRWSRound(showcaseRig.rwsPivot, state.selectedTankId, studioScene); }, i * 68);
+    });
+
+    document.getElementById('bat-cam-btn').addEventListener('click', (e) => {
+      state.camModeIdx = (state.camModeIdx + 1) % CAM_MODES.length;
+      e.target.textContent = CAM_MODES[state.camModeIdx].label;
+    });
+    document.getElementById('bat-auto-btn').addEventListener('click', (e) => {
+      state.autoBattle = !state.autoBattle;
+      e.target.textContent = 'OTO: ' + (state.autoBattle ? 'AÇIK' : 'KAPALI');
+    });
+    document.getElementById('bat-clear-btn').addEventListener('click', () => {
+      while (planLines.children.length) planLines.remove(planLines.children[0]);
+    });
+    document.getElementById('bat-exec-btn').addEventListener('click', () => {
+      if (battlePhase !== 'plan') return;
+      battlePhase = 'exec';
+      execTimer = 4.5;
+      document.getElementById('bat-phase-label').textContent = 'ÇATIŞMA TUR ' + turnCount;
+    });
+    document.getElementById('end-rematch-btn').addEventListener('click', initBattle);
+    document.getElementById('end-garage-btn').addEventListener('click', () => switchTabSafe('garage'));
+
+    document.querySelectorAll('.bat-ab').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.selectedAbility = btn.dataset.ability;
+        const lead = battleUnits.find(u => u.team === 'blue' && u.alive);
+        const foe = battleUnits.find(u => u.team === 'red' && u.alive);
+        if (lead && foe) {
+          const p = lead.rig.root.position.clone(); p.y += 2.2;
+          const d = foe.rig.root.position.clone().sub(lead.rig.root.position).normalize();
+          spawnTracer(p, d, 95, 4.2, 0.32, 0x38bdf8, true, battleScene);
+          audio.playCannon(lead.id);
+        }
+      });
+    });
+
+    let dragging = false, lastX = 0, orbitYaw = 0.72;
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      if (state.tab === 'battle') return;
+      dragging = true; lastX = e.clientX; state.autoRotate = false;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      orbitYaw -= (e.clientX - lastX) * 0.012;
+      lastX = e.clientX;
+    });
+    window.addEventListener('pointerup', () => { dragging = false; });
+    window.addEventListener('resize', resizeRenderer);
+
+    // ==================== ANA ANİMASYON DÖNGÜSÜ ====================
+    let lastTime = performance.now();
+    function animate(now) {
+      requestAnimationFrame(animate);
+      const dt = Math.min((now - lastTime) / 1000, 0.05);
+      lastTime = now;
+      const elapsed = now * 0.001;
+
+      updateLeds(elapsed);
+      state.cameraShake = Math.max(0, state.cameraShake - dt * 2.6);
+
+      for (let i = tracers.length - 1; i >= 0; i--) {
+        const tr = tracers[i];
+        tr.mesh.position.addScaledVector(tr.dir, tr.speed * dt);
+        tr.life -= dt;
+        if (tr.life <= 0) { tr.scene.remove(tr.mesh); tracers.splice(i, 1); }
+      }
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.mesh.position.addScaledVector(pt.vel, dt);
+        pt.vel.y -= 9.8 * dt;
+        pt.life -= dt;
+        pt.mesh.material.opacity = Math.max(0, pt.life * 1.6);
+        if (pt.life <= 0) { pt.scene.remove(pt.mesh); particles.splice(i, 1); }
+      }
+
+      if (state.tab === 'garage' || state.tab === 'workshop') {
+        if (state.autoRotate) orbitYaw += dt * 0.42;
+        const r = ((showcaseRig && showcaseRig.fit) || 7) * (state.tab === 'workshop' ? 1.15 : 1.08);
+        const sx = (Math.random() - 0.5) * state.cameraShake * 0.45;
+        const sy = (Math.random() - 0.5) * state.cameraShake * 0.35;
+        studioCam.position.set(Math.sin(orbitYaw) * r + sx, r * 0.4 + sy, Math.cos(orbitYaw) * r);
+        studioCam.lookAt(0, 1.45, 0);
+
+        if (showcaseRig) {
+          showcaseRig.turretGroup.rotation.y = THREE.MathUtils.degToRad(state.turretAngleDeg);
+          showcaseRig.rwsPivot.rotation.y = THREE.MathUtils.degToRad(state.rwsAngleDeg);
+          if (showcaseRig.cannonRecoil > 0) {
+            showcaseRig.cannonRecoil = Math.max(0, showcaseRig.cannonRecoil - dt * 3.8);
+            showcaseRig.barrelGroup.position.z = (showcaseRig.baseZ ?? (showcaseRig.tankId === 'leo2a7' ? 1.6 : 1.425)) - showcaseRig.cannonRecoil * 0.52;
+          }
+          showcaseRig.flagMesh.rotation.y = Math.sin(elapsed * 5.2) * 0.18;
+        }
+        renderer.render(studioScene, studioCam);
+      } else {
+        if (battlePhase === 'exec') {
+          execTimer -= dt;
+          battleUnits.forEach(u => {
+            if (!u.alive) return;
+            const enemies = battleUnits.filter(e => e.team !== u.team && e.alive);
+            if (!enemies.length) return;
+
+            enemies.sort((a, b) => a.rig.root.position.distanceToSquared(u.rig.root.position) - b.rig.root.position.distanceToSquared(u.rig.root.position));
+            const nearestEnemy = enemies[0];
+            const isPlayer = drive.on && u === battleUnits[0];
+            const mainTarget = enemies[!isPlayer && enemies.length > 1 ? 1 : 0];
+            if (isPlayer) drivePlayer(u, dt);
+
+            const moveVec = nearestEnemy.rig.root.position.clone().sub(u.rig.root.position);
+            const distNearest = moveVec.length();
+            if (!isPlayer && distNearest > 62) {
+              moveVec.normalize();
+              u.rig.root.position.addScaledVector(moveVec, dt * 16);
+              u.rig.root.rotation.y = smoothAngleToward(u.rig.root.rotation.y, Math.atan2(moveVec.x, moveVec.z), dt * 1.4);
+            }
+
+            const mainDir = mainTarget.rig.root.position.clone().sub(u.rig.root.position);
+            const worldTurretYaw = Math.atan2(mainDir.x, mainDir.z);
+            u.rig.turretGroup.rotation.y = smoothAngleToward(u.rig.turretGroup.rotation.y, worldTurretYaw - u.rig.root.rotation.y, dt * 2.2);
+
+            const rwsDir = nearestEnemy.rig.root.position.clone().sub(u.rig.root.position);
+            const worldRwsYaw = Math.atan2(rwsDir.x, rwsDir.z);
+            if (u.rig.rwsPivot.userData.guns) updateGuns(u, enemies, dt); else u.rig.rwsPivot.rotation.y = smoothAngleToward(u.rig.rwsPivot.rotation.y, worldRwsYaw - u.rig.root.rotation.y - u.rig.turretGroup.rotation.y, dt * 4.5);
+
+            u.rig.flagMesh.rotation.y = Math.sin(elapsed * 5.2) * 0.18;
+
+            u.cannonCd -= dt;
+            if (u.cannonCd <= 0 && mainDir.length() < 520 && (!isPlayer || !drive.on || drive.keys.x)) {
+              u.cannonCd = isPlayer ? 0.9 : 1.65 + Math.random() * 0.55;
+              const shoot = () => { if (!u.alive || !mainTarget.alive) return;
+            const muzzle = new THREE.Vector3(0, 0.08, u.rig.barrelLen + 0.35);
+              u.rig.barrelGroup.localToWorld(muzzle);
+              const shotDir = mainTarget.rig.root.position.clone().add(new THREE.Vector3(0, 1.4, 0)).sub(muzzle).normalize();
+              spawnTracer(muzzle, shotDir, 150, 5.2, 0.28, u.team === 'blue' ? 0x00e5ff : 0xff3355, true, battleScene);
+              spawnFxBurst(muzzle, 0xf97316, 8, 9, battleScene);
+              if (u.id !== 'indom' && u.id !== 'drex13') audio.playCannon(u.id);
+
+              const dmg = u.id === 'drex13' ? LV[level - 1][1] : Math.round(TANK_DEFS.find(t => t.id === u.id).dmg * (0.9 + Math.random() * 0.2));
+              mainTarget.hp -= absorb(mainTarget, dmg);
+              mainTarget.hpBar.userData.update(mainTarget.hp, mainTarget.maxHp);
+              if (u.team === 'blue') totalDmgDealt += dmg;
+              showFloatingDmg(mainTarget.rig.root.position.clone().add(new THREE.Vector3(0, 7.5, 0)), dmg, u.team === 'blue' ? '#fde047' : '#fb7185');
+              if (mainTarget.hp <= 0 && mainTarget.alive) {
+                mainTarget.alive = false; mainTarget.rig.root.visible = false;
+                spawnFxBurst(mainTarget.rig.root.position.clone().add(new THREE.Vector3(0, 2, 0)), 0xf97316, 20, 14, battleScene);
+                if (mainTarget.team === 'red') totalKills++;
+              }
+            updateBattleHUD(); };
+            if (u.id === 'firtina') { u.cannonCd = 4; obus(u.rig, u, mainTarget); } else if (u.id === 'indom' || u.id === 'drex13') chargeShot(u.rig, shoot, 1.0); else shoot();
+              updateBattleHUD();
+            }
+
+            u.mgCd -= dt;
+            if (!u.rig.rwsPivot.userData.guns && u.mgCd <= 0 && distNearest < 380) {
+              u.mgCd = 0.22 + Math.random() * 0.12;
+              fireRWSRound(u.rig.rwsPivot, u.id, battleScene);
+              const mgDmg = 14 + Math.floor(Math.random() * 10);
+              nearestEnemy.hp -= absorb(nearestEnemy, mgDmg);
+              nearestEnemy.hpBar.userData.update(nearestEnemy.hp, nearestEnemy.maxHp);
+              if (u.team === 'blue') totalDmgDealt += mgDmg;
+              if (nearestEnemy.hp <= 0 && nearestEnemy.alive) {
+                nearestEnemy.alive = false; nearestEnemy.rig.root.visible = false;
+                spawnFxBurst(nearestEnemy.rig.root.position.clone().add(new THREE.Vector3(0, 2, 0)), 0xf97316, 18, 12, battleScene);
+                if (nearestEnemy.team === 'red') totalKills++;
+                updateBattleHUD();
+              }
+            }
+          });
+
+          const playerDead = drive.on && !battleUnits[0].alive;
+          if (drive.on && (playerDead || !battleUnits.some(u => u.team === 'red' && u.alive) )) {
+            execTimer = 0; drive.on = false;
+            document.getElementById('drv-pad').style.display = 'none';
+            if (playerDead) battleUnits.forEach(u => { if (u.team === 'blue') u.alive = false; });
+          }
+
+          if (execTimer <= 0) {
+            const bAlive = battleUnits.some(u => u.team === 'blue' && u.alive);
+            const rAlive = battleUnits.some(u => u.team === 'red' && u.alive);
+            if (!bAlive || !rAlive) {
+              battlePhase = 'over';
+              document.getElementById('end-title').textContent = bAlive ? 'ZAFER!' : 'YENİLGİ';
+              document.getElementById('end-dmg').textContent = totalDmgDealt;
+              document.getElementById('end-kills').textContent = totalKills;
+              document.getElementById('end-turns').textContent = turnCount;
+              document.getElementById('battle-end-modal').classList.remove('hidden');
+            } else {
+              turnCount++;
+              battlePhase = 'plan';
+              document.getElementById('bat-phase-label').textContent = 'PLANLAMA';
+              if (state.autoBattle) document.getElementById('bat-exec-btn').click();
+            }
+          }
+        }
+
+        const camMode = CAM_MODES[state.camModeIdx].id;
+        const leadBlue = battleUnits.find(u => u.team === 'blue' && u.alive);
+        const shakeAmt = state.cameraShake * 4.2;
+        const jx = (Math.random() - 0.5) * shakeAmt;
+        const jy = (Math.random() - 0.5) * shakeAmt;
+
+        camRig(drive.on && (camMode === 'wide' || camMode === 'ultra') ? 'chase' : camMode, leadBlue, dt, jx * 0.25, jy * 0.25);
+        trackMarks();
+
+        drawRadar();
+        renderer.render(battleScene, battleCam);
+      }
+    }
+
+    [studioScene, battleScene].forEach(sc => { const rm = sc.remove.bind(sc); sc.remove = (...a) => { rm(...a); a.forEach(kill); return sc; }; });
+
+    window.addEventListener('load', () => {
+      rebuildShowcase();
+      switchTabSafe('garage');
+      requestAnimationFrame(animate);
+    });
+    renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+    
+    /* Otomatik yetenekler: tüm tanklar ve obüs */
+    setInterval(()=>{
+      if(state.tab!=='battle')return;
+      const ph=document.getElementById('bat-phase-label').textContent;
+      if(ph==='PLANLAMA')return;
+      const now=performance.now();
+      battleUnits.forEach(u=>{
+        if(!u.alive)return;
+        if(!u.auto){u.auto={k:0,r:0,f:now+3000,s:now+6000,n:0};let h=u.hp;
+          Object.defineProperty(u,'hp',{get:()=>h,set:v=>{if(v<h&&performance.now()<u.auto.on)v=h-Math.round((h-v)*.5);h=v;}});}
+        const a=u.auto,foe=battleUnits.filter(x=>x.team!==u.team&&x.alive).sort((x,y)=>x.hp-y.hp)[0];
+        if(!foe)return;
+        const pos=()=>u.rig.root.position.clone().setY(3);
+        if(u.hp<u.maxHp*.7&&now>a.k){a.k=now+30000;a.on=now+6000;spawnFxBurst(pos(),0x38bdf8,30,6,battleScene);}
+        if(u.hp<u.maxHp*.5&&now>a.r){a.r=now+30000;for(let i=0;i<5;i++)setTimeout(()=>{if(!u.alive)return;u.hp=Math.min(u.maxHp,u.hp+u.maxHp*.04|0);u.hpBar.userData.update(u.hp,u.maxHp);spawnFxBurst(pos(),0x4ade80,10,3,battleScene);updateBattleHUD();},i*800);}
+        if(now>a.f){a.f=now+12000;for(let i=0;i<2;i++)setTimeout(()=>{if(u.alive&&foe.alive)launchMissile(u.rig,battleScene,foe,u.team,{mz:u.rig.barrelGroup,dmg:90});},i*300);}
+        if(u.id==='firtina'&&now>a.s){a.s=now+20000;const o=[{spread:5},{mult:1.5,type:'SMART'},{spread:12,rad:18},{type:'EMP',rad:18},{type:'PLASMA',mult:1.2}][a.n++%5];
+          for(let i=0;i<2;i++)setTimeout(()=>{if(u.alive)obus(u.rig,u,null,Object.assign({free:true},o));},i*700);}
+        if(u.id==='drex13')[5,6,7,8].forEach(i=>ability(i,u.rig,u));
+      });
+    },1000);
+    /* Göz tuşu: savaş/garaj üstündeki panelleri gizle-göster */
+    wpn.id='wpn-box';
+    document.head.insertAdjacentHTML('beforeend','<style>body.sade #mg-btn,body.sade #mg-panel,body.sade #wpn-box{display:none!important}</style>');
+    const eye=document.createElement('button');eye.type='button';
+    eye.style.cssText='position:fixed;left:calc(50% - 44px);top:104px;z-index:70;width:40px;height:40px;border-radius:50%;background:rgba(15,23,42,.85);border:1px solid #22d3ee;font-size:18px';
+    const eyeSet=h=>{document.body.classList.toggle('sade',h);eye.textContent=h?'👁':'🙈';eye.setAttribute('aria-label',h?'Panelleri göster':'Panelleri gizle');};
+    eye.onclick=()=>eyeSet(!document.body.classList.contains('sade'));
+    document.body.appendChild(eye);eyeSet(true);
+    document.head.insertAdjacentHTML('beforeend','<style>body.bilgisiz #garage-overlay-info,body.bilgisiz #gar-detail,body.bilgisiz #workshop-canvas-host>.glass{display:none!important}#gar-detail{padding-bottom:56px}</style>');
+    const inf=eye.cloneNode();inf.style.left='calc(50% + 4px)';
+    const infSet=h=>{document.body.classList.toggle('bilgisiz',h);inf.textContent=h?'📋':'✖';inf.setAttribute('aria-label',h?'Bilgileri göster':'Bilgileri gizle');setTimeout(resizeRenderer,50);};
+    inf.onclick=()=>infSet(!document.body.classList.contains('bilgisiz'));document.body.appendChild(inf);infSet(true);
+    
+    /* DREX-13 pod salvosu */
+    const oldPlace=placeWpn;placeWpn=function(){oldPlace();if(state.selectedTankId==='drex13')wpn.querySelector('#wpn-msl').style.display='';};
+    setInterval(()=>{if(state.tab!=='battle'||document.getElementById('bat-phase-label').textContent==='PLANLAMA')return;
+      battleUnits.forEach(u=>{if(u.id!=='drex13'||!u.alive||performance.now()<(u.podT||0))return;const foe=battleUnits.find(x=>x.team!==u.team&&x.alive);if(!foe)return;u.podT=performance.now()+10000;
+        for(let i=0;i<8;i++)setTimeout(()=>{if(u.alive)launchMissile(u.rig,battleScene,foe,u.team,{mz:u.rig.rwsPivot.userData.muzzles[i%2],dmg:110});},i*180);});},1000);
+    window.addEventListener('resize',resizeRenderer);
+    window.addEventListener('orientationchange',()=>setTimeout(resizeRenderer,250));
+    window.addEventListener('pointerup',()=>{try{const p=document.documentElement.requestFullscreen();if(p)p.then(()=>screen.orientation.lock('landscape')).catch(()=>{});}catch(e){}},{once:true});
+    })();
+  </script>
+<script>(function(){const h=document.querySelector('header'),n=h&&h.nextElementSibling;if(n&&n.tagName!=='MAIN')n.classList.add('row2');window.addEventListener('load',()=>setTimeout(()=>{window.dispatchEvent(new Event('resize'));},300));})();</script>
+</body>
+</html>
